@@ -1,7 +1,7 @@
 // Fabrique une petite page par affiche (site/m/tou-ang.html) : c'est elle qu'on partage.
 // WhatsApp, Facebook, etc. y lisent le nom du match, puis elle ouvre l'appli sur la bonne affiche. Jamais de score.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-const S = new URL('../site/', import.meta.url), URL_APPLI = 'https://frankcambus-cloud.github.io/directs-nm1/';
+const S = new URL('../site/', import.meta.url), URL_APPLI = 'https://side.hoopdiary.net/';
 const { matchs } = JSON.parse(await readFile(new URL('data.json', S), 'utf8'));
 const c = (await readFile(new URL('index.html', S), 'utf8')).match(/const C=\{.*?\};/s)[0];
 const nom = Object.fromEntries([...c.matchAll(/([A-Z]{3}):\[(['"])(.*?)\2/g)].map(x => [x[1], x[3]]));
