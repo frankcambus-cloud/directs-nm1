@@ -61,7 +61,9 @@ input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 16px;min
 .mx{border-radius:14px;overflow:hidden;background:#12172b;color:#fff}.mx .hdm{display:grid;grid-template-columns:1fr 1fr;min-height:52px;cursor:pointer}.n1 .hdm{cursor:default}.mx .half{display:flex;align-items:center;gap:10px;padding:7px 12px;font:700 21px/1.05 "Barlow Condensed",Barlow,sans-serif}.mx .half:last-child{flex-direction:row-reverse;text-align:right}
 .cmd{display:grid;grid-template-columns:1fr 1fr;gap:1px}.cmd button{border-radius:0;background:#12172b;color:#fff;min-height:48px;padding:8px;white-space:nowrap}.cmd button:hover{background:#262d49;filter:none}.cmd .son[aria-pressed=true]{background:var(--ball);color:#1c1008}.mx svg{width:20px;height:20px;flex:none}#mxg.n1 .gd{display:none}#mxg.n1 .cmd{grid-template-columns:1fr}
 #mxg.g{grid-template-columns:minmax(0,3fr) minmax(250px,1fr);grid-template-rows:auto auto 1fr;align-items:start}#mxg.g .mx{grid-column:2}#mxg.g .mx.big{grid-column:1;grid-row:1/span 3}#mxg.g .mx:not(.big) .hdm{min-height:40px}#mxg.g .mx:not(.big) .half{font-size:17px;padding:4px 8px;gap:7px}#mxg.g .mx:not(.big) .half .bd{width:28px;height:28px}#mxg.g .mx:not(.big) .cmd button{font-size:15px;min-height:44px}
-@media(max-width:899px){#mxg,#mxg.g{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#mxg.g .mx,#mxg.g .mx.big{grid-column:1;grid-row:auto}.mx .gd{display:none}}
+/* tablette debout : l'un sous l'autre ; agrandi : un grand en haut, les autres par deux dessous */
+@media(max-width:899px) and (orientation:portrait),(max-width:599px){#mxg{grid-template-columns:minmax(0,1fr)}#mxg.g{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}#mxg.g .mx{grid-column:auto}#mxg.g .mx.big{grid-column:1/-1;grid-row:auto;order:-1}}
+@media(max-width:599px){#mxg.g{grid-template-columns:minmax(0,1fr)}}
 #multi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--court);color:#fff;text-decoration:none;border-radius:14px;padding:14px 18px 14px 14px;margin-bottom:22px}#multi:hover{background:var(--deep)}#multi>span>b{display:block;font:700 25px/1.15 "Barlow Condensed",Barlow,sans-serif}
 .mini{display:grid;grid-template-columns:repeat(2,46px);gap:4px}.mini i{display:grid;grid-template-columns:1fr 1fr;height:26px;border-radius:4px;overflow:hidden}
 .mx iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
@@ -347,7 +349,7 @@ let want='';
 const slug=m=>(m.a+'-'+m.b).toLowerCase();
 function aller(){const l=M.filter(m=>slug(m)==want),m=l.find(m=>m.d>=today)||l.at(-1);if(!m)return;if(pool!='T')$('fT').click();if(!sc&&st(m)==2)on=false;playing=false;day=m.d;cur=m}
 // multiplex : jusqu'à 4 vidéos côte à côte. Chacun lance ses vidéos, une seule a le son.
-const MX=4,grand=matchMedia('(min-width:900px)');
+const MX=4,grand=matchMedia('(min-width:600px)');
 let mx=[],son='',gr='',mxd='';
 const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,hp='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z';
 // agrandir ne déplace aucune vidéo dans la page : elles continuent toutes
@@ -362,7 +364,7 @@ function mux(){
  if(mxd!=day&&l.length>1){mxd=day;gr='';mx=l.filter(m=>st(m)==1).slice(0,MX).map(m=>m.k);if(mx.length<2)mx=l.slice(0,2).map(m=>m.k);son=mx[0]||''}
  mx=mx.filter(k=>l.some(m=>m.k==k));if(!mx.includes(son))son=mx[0]||'';
  const w=fd(day,{weekday:'long',day:'numeric',month:'long'}),large=grand.matches||g.children.length>0; // tablette tournée : on garde les vidéos ouvertes
- $('mxs').textContent=(day==today?'Ce soir':w[0].toUpperCase()+w.slice(1))+'. '+(!large?'Ce multiplex demande un grand écran : ouvre l\'appli sur un ordinateur ou une tablette à l\'horizontale.':l.length<2?'Il faut au moins deux matchs avec leur vidéo. Reviens aux matchs pour choisir une autre soirée.':'Choisis jusqu\'à 4 matchs, lance les vidéos, puis agrandis celui que tu veux suivre de près.');
+ $('mxs').textContent=(day==today?'Ce soir':w[0].toUpperCase()+w.slice(1))+'. '+(!large?'Ce multiplex demande un grand écran : ouvre l\'appli sur un ordinateur ou une tablette.':l.length<2?'Il faut au moins deux matchs avec leur vidéo. Reviens aux matchs pour choisir une autre soirée.':'Choisis jusqu\'à 4 matchs, lance les vidéos, puis agrandis celui que tu veux suivre de près.');
  const ok=large&&l.length>1;$('mxc').hidden=!ok;if(!ok)mx=[];
  $('mxc').innerHTML=ok?l.map(m=>{const o=mx.includes(m.k);return`<button data-k="${m.k}" aria-pressed="${o}" ${!o&&mx.length>=MX?'disabled':''}>${bd(m.a)}${bd(m.b)}${C[m.a][0]} - ${C[m.b][0]}${st(m)==1?' <span class="live">En cours</span>':''}</button>`}).join(''):'';
  // on ne touche pas aux vidéos déjà ouvertes, pour ne pas les couper
