@@ -339,9 +339,9 @@ const mxl=()=>M.filter(m=>m.d==day&&inapp(m)).sort((x,y)=>mf(y)-mf(x)||[1,0,2][s
 const dire=(f,func)=>f?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:[]}),'https://www.youtube.com');
 function sons(){for(const d of $('mxg').children){const o=d.dataset.k==son,b=d.querySelector('.son'),t=o?'Son activé':'Mettre le son';b.setAttribute('aria-pressed',o);b.title=t;b.setAttribute('aria-label',t+', '+d.querySelector('iframe').title);b.innerHTML=ico(hp+(o?'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5'))+`<span>${o?'Son activé':gr&&d.dataset.k!=gr?'Son':'Mettre le son'}</span>`;dire(d.querySelector('iframe'),o?'unMute':'mute')}}
 function mux(){
- if(!mxd&&mxl().length<2&&soirfc())day=soirfc();
+ if(!$('mxg').children.length&&mxl().length<2&&soirfc())day=soirfc();
  const l=mxl(),g=$('mxg');
- if(mxd!=day){mxd=day;gr='';mx=l.filter(m=>st(m)==1).slice(0,MX).map(m=>m.k);if(mx.length<2)mx=l.slice(0,2).map(m=>m.k);son=mx[0]||''}
+ if(mxd!=day&&l.length>1){mxd=day;gr='';mx=l.filter(m=>st(m)==1).slice(0,MX).map(m=>m.k);if(mx.length<2)mx=l.slice(0,2).map(m=>m.k);son=mx[0]||''}
  mx=mx.filter(k=>l.some(m=>m.k==k));if(!mx.includes(son))son=mx[0]||'';
  const w=fd(day,{weekday:'long',day:'numeric',month:'long'}),large=grand.matches||g.children.length>0; // tablette tournée : on garde les vidéos ouvertes
  $('mxs').textContent=(day==today?'Ce soir':w[0].toUpperCase()+w.slice(1))+'. '+(!large?'Ce multiplex demande un grand écran : ouvre l\'appli sur un ordinateur ou une tablette à l\'horizontale.':l.length<2?'Il faut au moins deux matchs avec leur vidéo. Reviens aux matchs pour choisir une autre soirée.':'Choisis jusqu\'à 4 matchs, lance les vidéos, puis agrandis celui que tu veux suivre de près.');
