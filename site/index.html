@@ -65,7 +65,7 @@ input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 16px;min
 @media(max-width:899px) and (orientation:portrait),(max-width:599px){#mxg{grid-template-columns:minmax(0,1fr)}#mxg.g{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}#mxg.g .mx{grid-column:auto}#mxg.g .mx.big{grid-column:1/-1;grid-row:auto;order:-1}}
 @media(max-width:599px){#mxg.g{grid-template-columns:minmax(0,1fr)}#mxg{scroll-margin-top:8px}#mxg.g .mx.big{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:2;box-shadow:0 0 0 8px var(--bg)}
 #mxc{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}#mxc button{flex:none}
-#multi{gap:12px;padding:10px 12px;margin-bottom:16px}#multi .mini{grid-template-columns:repeat(2,26px);gap:3px}.mini i{height:17px}#multi>span>b{font-size:19px}#multi .dsc{display:none}}
+main #multi{gap:12px;padding:10px 12px;margin-bottom:16px}main #multi .mini{grid-template-columns:repeat(2,26px);gap:3px}main .mini i{height:17px}main #multi>span>b{font-size:19px}#multi .dsc{display:none}}
 #multi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--court);color:#fff;text-decoration:none;border-radius:14px;padding:14px 18px 14px 14px;margin-bottom:22px}#multi:hover{background:var(--deep)}#multi>span>b{display:block;font:700 25px/1.15 "Barlow Condensed",Barlow,sans-serif}
 .mini{display:grid;grid-template-columns:repeat(2,46px);gap:4px}.mini i{display:grid;grid-template-columns:1fr 1fr;height:26px;border-radius:4px;overflow:hidden}
 .mx iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
@@ -406,7 +406,7 @@ function list(){
  const n=l.filter(vid).length;
  const w=fd(day,{weekday:'long',day:'numeric',month:'long'});$('sum').innerHTML=`<h2>${day==today?'Ce soir':w[0].toUpperCase()+w.slice(1)}</h2><p class="soft">${l.length} match${l.length>1?'s':''}, ${n} vidéo${n>1?'s':''} prête${n>1?'s':''}</p>`;
  const fc=mxl();$('multi').hidden=fc.length<2;$('navfc').hidden=!(EMBED&&soirfc());
- if(fc.length>1)$('multi').innerHTML=`<span class="mini" aria-hidden="true">${fc.slice(0,4).map(m=>{const[x,y]=duo(m);return`<i><b class="half" style="${x}"></b><b class="half" style="${y}"></b></i>`}).join('')}</span><span><b>Full Court : jusqu'à 4 matchs en même temps</b><span class="dsc">${fc.length} matchs en vidéo ${day==today?'ce soir':'ce soir-là'}. Regarde-les ensemble et suis de près celui que tu veux.</span></span><span class="btn hot">Ouvrir</span>`;
+ if(fc.length>1)$('multi').innerHTML=`<span class="mini" aria-hidden="true">${fc.slice(0,4).map(m=>{const[x,y]=duo(m);return`<i><b class="half" style="${x}"></b><b class="half" style="${y}"></b></i>`}).join('')}</span><span><b>Full Court : ${tel.matches?'4 matchs à la fois':'jusqu\'à 4 matchs en même temps'}</b><span class="dsc">${fc.length} matchs en vidéo ${day==today?'ce soir':'ce soir-là'}. Regarde-les ensemble et suis de près celui que tu veux.</span></span><span class="btn hot">Ouvrir</span>`;
  $('chain').hidden=!(l.filter(m=>inapp(m)&&st(m)==2).length>1);
 }
 function days(){$('days').innerHTML=D.map(d=>{return`<button data-d="${d}" aria-pressed="${d==day}"><span>${d==today?'Ce soir':fd(d,{weekday:'short'}).replace('.','')}</span><span class="big">${+d.slice(8)}</span><span>${fd(d,{month:'short'})}</span></button>`}).join('');const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-($('days').clientWidth-78)/2}
