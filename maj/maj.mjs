@@ -22,7 +22,7 @@ const jours = n => paris(new Date(+now + n * 864e5)).d;
 if (KEY) {
   const api = async (r, q) => (await lire(YT + r + '?' + new URLSearchParams({ ...q, key: KEY }))).json();
   const vus = new Map();
-  for (const m of matchs.filter(m => !m.v && CHAINES[m.a] && m.d >= jours(-3) && m.d <= jours(7))) try {
+  for (const m of matchs.filter(m => !m.v && CHAINES[m.a] && m.d >= jours(-10) && m.d <= jours(7))) try {
     if (!vus.has(m.a)) {
       const c = CHAINES[m.a], pl = c[0] == '@' ? (await api('channels', { part: 'contentDetails', forHandle: c })).items?.[0]?.contentDetails.relatedPlaylists.uploads : c;
       const ids = pl ? (await api('playlistItems', { part: 'contentDetails', playlistId: pl, maxResults: 50 })).items.map(i => i.contentDetails.videoId) : [];
