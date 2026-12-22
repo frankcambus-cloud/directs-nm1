@@ -55,6 +55,10 @@ form{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}form label{flex:1 0 100
 input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 16px;min-height:44px;border:1px solid var(--soft);border-radius:22px;background:var(--bg);color:inherit}
 #stats{border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}#stats div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;font-weight:600}#stats iframe{width:100%;border:0;display:block;background:#fff;height:min(78vh,760px)}
 .tv.on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.on #list{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+/* multiplex */
+.wide{max-width:1900px;margin:auto}#mxc button{padding:6px 14px 6px 8px}#mxc .bd{width:30px;height:30px}#mxc button[aria-pressed=true]{background:var(--court);color:#fff}#mxc button:disabled{opacity:.5;cursor:default;filter:none}
+#mxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}#mxg.n1{grid-template-columns:minmax(0,1100px);justify-content:center}
+.mx{border-radius:14px;overflow:hidden;background:#12172b;color:#fff}.mx .hdm{display:grid;min-height:58px;grid-template-columns:1fr auto 1fr}.mx .half{display:flex;align-items:center;gap:10px;padding:7px 12px;font:700 21px/1.05 "Barlow Condensed",Barlow,sans-serif}.mx .half:last-child{flex-direction:row-reverse;text-align:right}.mx .hdm button{border-radius:0;background:#12172b;color:#fff;min-width:124px}.mx .hdm button[aria-pressed=true]{background:var(--ball);color:#1c1008}.mx iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 /* classement et clubs */
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 44px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:14px;color:var(--soft)}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:nth-child(2),td:nth-child(2){text-align:left}td:first-child,td:nth-child(3){font:700 23px/1 "Barlow Condensed",Barlow,sans-serif}tr.f td{background:var(--pick)}
@@ -82,10 +86,11 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 <div class="row" id="filters"><div class="seg"><button id="fT" aria-pressed="true">Tout</button><button id="fA" aria-pressed="false">Poule A</button><button id="fB" aria-pressed="false">Poule B</button></div><button id="scores"></button></div></div>
 <div class="tv"><section aria-label="Match choisi">
 <div id="duel" hidden></div><div class="screen" id="screen"></div>
-<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="share" hidden>Partager ce match</button><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
+<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" hidden>Enchaîner la soirée</button><a class="btn" id="multi" href="#multiplex" hidden>Multiplex</a><span id="ls"></span><button id="share" hidden>Partager ce match</button><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
 <form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div></div></div>
+<div class="band main" id="v-multiplex" hidden style="padding-bottom:0"><div class="wide"><div class="hd"><div><h2>Multiplex</h2><p class="soft" id="mxs"></p></div><a class="btn" href="#matchs">Retour aux matchs</a></div><div class="row" id="mxc" aria-label="Matchs à afficher"></div><div id="mxg"></div></div></div>
 <div class="band main"><div class="in"><div id="v-classement" hidden></div><div id="v-clubs" hidden></div>
 <p class="soft foot">Calendrier, scores, classement et liens relevés sur nm1.ffbb.com le <span id="maj">22 décembre 2026</span>. « En cours » est déduit de l'heure du match et du score final. Les matchs du Pôle France n'apparaissent pas dans ce calendrier.</p>
 <p class="soft foot" id="aud" hidden style="margin-top:10px">Les visites sont comptées de façon anonyme, avec GoatCounter. <button id="nocpt"></button></p></div></div>
@@ -276,7 +281,7 @@ if(compte){
  if(matchMedia('(display-mode: standalone)').matches)track('appli-installee','Ouverte depuis l\'icône');
 }
 let day=D.find(d=>d>=today)||D.at(-1),pool='T',sc=mem('nm1scores')=='1',cur,playing=false;
-const L=()=>M.filter(m=>m.d==day&&(pool=='T'||m.p==pool)).sort((x,y)=>mf(y)-mf(x));
+const L=()=>M.filter(m=>m.d==day&&(pool=='T'||m.p==pool)).sort((x,y)=>mf(y)-mf(x)||[1,0,2][st(x)]-[1,0,2][st(y)]);
 // terrain FIBA 28 x 15 m, tracé à l'échelle
 const lines='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="6"><path d="M44 45H1556V855H44ZM800 45V855M44 317.7H357.2V582.3H44M357.2 352.8A97.2 97.2 0 0 1 357.2 547.2M44 93.6H205.5A364.5 364.5 0 0 1 205.5 806.4H44M108.8 382.5H129.1A67.5 67.5 0 0 1 129.1 517.5H108.8M108.8 401.4V498.6M1556 317.7H1242.8V582.3H1556M1242.8 352.8A97.2 97.2 0 0 0 1242.8 547.2M1556 93.6H1394.5A364.5 364.5 0 0 0 1394.5 806.4H1556M1491.2 382.5H1471A67.5 67.5 0 0 0 1471 517.5H1491.2M1491.2 401.4V498.6"/><circle cx="800" cy="450" r="97.2"/><circle cx="129.1" cy="450" r="14"/><circle cx="1471" cy="450" r="14"/></g></svg>';
 const hr=m=>m.h.replace(':','h');
@@ -315,25 +320,56 @@ $('v-clubs').onclick=e=>{if(e.target.id=='sc2'){flip();route();$('sc2').focus();
 let want='';
 const slug=m=>(m.a+'-'+m.b).toLowerCase();
 function aller(){const l=M.filter(m=>slug(m)==want),m=l.find(m=>m.d>=today)||l.at(-1);if(!m)return;if(pool!='T')$('fT').click();if(!sc&&st(m)==2)on=false;playing=false;day=m.d;cur=m}
+// multiplex : jusqu'à 4 vidéos côte à côte. Chacun lance ses vidéos, une seule a le son.
+const MX=4,grand=matchMedia('(min-width:900px)');
+let mx=[],son='',mxd='';
+const mxl=()=>M.filter(m=>m.d==day&&inapp(m)).sort((x,y)=>mf(y)-mf(x)||[1,0,2][st(x)]-[1,0,2][st(y)]);
+const dire=(f,func)=>f?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:[]}),'https://www.youtube.com');
+function sons(){for(const d of $('mxg').children){const o=d.dataset.k==son,b=d.querySelector('button');b.setAttribute('aria-pressed',o);b.textContent=o?'Son activé':'Mettre le son';dire(d.querySelector('iframe'),o?'unMute':'mute')}}
+function mux(){
+ const l=mxl(),g=$('mxg');
+ if(mxd!=day){mxd=day;mx=l.filter(m=>st(m)==1).slice(0,MX).map(m=>m.k);if(mx.length<2)mx=l.slice(0,2).map(m=>m.k);son=mx[0]||''}
+ mx=mx.filter(k=>l.some(m=>m.k==k));if(!mx.includes(son))son=mx[0]||'';
+ const w=fd(day,{weekday:'long',day:'numeric',month:'long'});
+ $('mxs').textContent=(day==today?'Ce soir':w[0].toUpperCase()+w.slice(1))+'. '+(!grand.matches?'Le multiplex demande un grand écran : ouvre l\'appli sur un ordinateur ou une tablette à l\'horizontale.':l.length<2?'Il faut au moins deux matchs avec leur vidéo. Reviens aux matchs pour choisir une autre soirée.':'Choisis jusqu\'à 4 matchs, puis lance chaque vidéo.');
+ const ok=grand.matches&&l.length>1;$('mxc').hidden=!ok;if(!ok)mx=[];
+ $('mxc').innerHTML=ok?l.map(m=>{const o=mx.includes(m.k);return`<button data-k="${m.k}" aria-pressed="${o}" ${!o&&mx.length>=MX?'disabled':''}>${bd(m.a)}${bd(m.b)}${C[m.a][0]} - ${C[m.b][0]}${st(m)==1?' <span class="live">En cours</span>':''}</button>`}).join(''):'';
+ // on ne touche pas aux vidéos déjà ouvertes, pour ne pas les couper
+ for(const d of[...g.children]){const m=l.find(m=>m.k==d.dataset.k);if(!mx.includes(d.dataset.k)||vid(m)!=d.dataset.v)d.remove()}
+ for(const k of mx)if(![...g.children].some(d=>d.dataset.k==k)){
+  const m=l.find(m=>m.k==k),[x,y]=duo(m),d=document.createElement('div'),f=document.createElement('iframe');
+  d.className='mx';d.dataset.k=k;d.dataset.v=vid(m);
+  d.innerHTML=`<div class="hdm"><div class="half" style="${x}">${bd(m.a)}<span>${C[m.a][0]}</span></div><button></button><div class="half" style="${y}">${bd(m.b)}<span>${C[m.b][0]}</span></div></div>`;
+  d.querySelector('button').onclick=()=>{son=k;sons()};
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=C[m.a][0]+' - '+C[m.b][0];
+  f.src=Y+'embed/'+vid(m)+'?rel=0&enablejsapi=1&playsinline=1&origin='+encodeURIComponent(location.origin)+(k==son?'':'&mute=1');
+  d.append(f);g.append(d)}
+ g.className='n'+mx.length;sons();
+}
+$('mxc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;mx=mx.includes(k)?mx.filter(x=>x!=k):mx.length<MX?[...mx,k]:mx;mux();$('mxc').querySelector(`[data-k="${k}"]`)?.focus()};
+grand.addEventListener('change',()=>{list();if(!$('v-multiplex').hidden){mxd='';mux()}});
 function route(e){
  const quiet=e===true,lien=location.hash.match(/^#match-([a-z]{3}-[a-z]{3})$/);
  if(lien){want=lien[1];try{history.replaceState(null,'','#matchs')}catch{}aller();track('lien-partage','Arrivée par un lien partagé')}
- const h=location.hash.slice(1),c=h.startsWith('club-')?h.slice(5).toUpperCase():'',v=C[c]||h=='clubs'?'clubs':h=='classement'?'classement':'matchs';
- for(const x of['matchs','classement','clubs'])$('v-'+x).hidden=x!=v;
+ const h=location.hash.slice(1),c=h.startsWith('club-')?h.slice(5).toUpperCase():'',v=C[c]||h=='clubs'?'clubs':h=='classement'?'classement':h=='multiplex'&&EMBED?'multiplex':'matchs';
+ for(const x of['matchs','classement','clubs','multiplex'])$('v-'+x).hidden=x!=v;
  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(v=='clubs')C[c]?club(c):clubs();
- if(!quiet&&v!='matchs')track(v,v=='clubs'?'Rubrique Clubs':'Rubrique Classement');
+ if(!quiet&&v!='matchs')track(v,{clubs:'Rubrique Clubs',classement:'Rubrique Classement',multiplex:'Multiplex'}[v]);
  if(v=='classement')standings();
+ if(v=='multiplex')mux();else if(mxd){$('mxg').replaceChildren();mxd=''}
  if(v=='matchs'){favbar();days();list();if(!playing||shownv!=cur?.k)screen();else stats()}else if(playing)screen()
  if(h&&!quiet)scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+let vus=[];
 function list(){
- const l=L();
+ const l=vus=L();
  const tm=(m,c,k)=>{const q=sc&&m.s?m.s.split('-').map(Number):0;return`<span class="tm ${q&&q[k]<q[1-k]?'lo':''}">${bd(c)}${C[c][0]}${q?`<i>${q[k]}</i>`:''}</span>`};
  $('list').innerHTML=l.map((m,i)=>`<li><button class="${mf(m)?'f':''}" data-i="${i}" aria-current="${m==cur}"><span class="meta"><span>${hr(m)}</span>${st(m)==1?'<span class="live">En cours</span>':`<span>${vid(m)?(st(m)==2?'Replay':'Direct prêt'):m.r?'Vidéo retirée':m.a=='SAL'?'Playlist du club':C[m.a][1]?'Chaîne du club':'Lien à trouver'}</span>`}</span>${tm(m,m.a,0)}${tm(m,m.b,1)}</button></li>`).join('');
  const n=l.filter(vid).length;
  const w=fd(day,{weekday:'long',day:'numeric',month:'long'});$('sum').innerHTML=`<h2>${day==today?'Ce soir':w[0].toUpperCase()+w.slice(1)}</h2><p class="soft">${l.length} match${l.length>1?'s':''}, ${n} vidéo${n>1?'s':''} prête${n>1?'s':''}</p>`;
+ $('multi').hidden=!(grand.matches&&mxl().length>1);
  $('chain').hidden=!(l.filter(m=>inapp(m)&&st(m)==2).length>1);
 }
 function days(){$('days').innerHTML=D.map(d=>{return`<button data-d="${d}" aria-pressed="${d==day}"><span>${d==today?'Ce soir':fd(d,{weekday:'short'}).replace('.','')}</span><span class="big">${+d.slice(8)}</span><span>${fd(d,{month:'short'})}</span></button>`}).join('');const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-($('days').clientWidth-78)/2}
@@ -341,7 +377,7 @@ function reset(){playing=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find
 function pick(m){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(m)track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);if(!inapp(m))playing=false;list();screen()}
 function zap(n){const l=L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
-$('list').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.i;pick(L()[i]);$('list').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=vus[b.dataset.i];pick(m);$('list').querySelector(`[data-i="${vus.indexOf(m)}"]`)?.focus({preventScroll:true})}};
 for(const p of 'TAB')$('f'+p).onclick=()=>{pool=p;for(const q of 'TAB')$('f'+q).setAttribute('aria-pressed',q==p);reset()};
 const scl=()=>{for(const b of document.querySelectorAll('#scores,#sc2'))b.textContent=sc?'Masquer les scores':'Afficher les scores'};
 const flip=()=>{sc=!sc;mem('nm1scores',sc?'1':'0');list();stats();scl()};
@@ -371,9 +407,9 @@ async function sync(){
   for(const c in R)delete R[c];
   for(const p of['A','B'])T[p]=(j.classement?.[p]||[]).filter(l=>C[l[0]]).map((l,i)=>{const[c,...n]=l,[pt,mj,v,d,df]=n.map(Number);return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});
   const u=new Date(j.maj),f=o=>u.toLocaleString('fr-FR',{timeZone:'Europe/Paris',...o});maj=f({day:'numeric',month:'long'});$('maj').textContent=f({day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  const k=cur?.k;if(first||!D.includes(day))day=D.find(d=>d>=today)||D.at(-1);
+  const k=cur?.k,v0=cur&&vid(cur);if(first||!D.includes(day))day=D.find(d=>d>=today)||D.at(-1);
   if(first){days();reset();if(want)aller()}else cur=L().find(m=>m.k==k)||L()[0];
-  const keep=playing&&shownv==cur?.k&&!first;route(keep);
+  if(cur&&vid(cur)!=v0)shownv='';const keep=playing&&shownv==cur?.k&&!first;route(keep);
  }catch{}
 }
 days();reset();route();if(EMBED){sync();setInterval(sync,3e5)}setInterval(()=>{list();favbar()},60000);

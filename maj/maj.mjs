@@ -21,26 +21,40 @@ for (const m of matchs) { const o = av.get(cle(m)); if (!m.v && o?.v && o.d == m
 const jours = n => paris(new Date(+now + n * 864e5)).d;
 if (KEY) {
   const api = async (r, q) => (await lire(YT + r + '?' + new URLSearchParams({ ...q, key: KEY }))).json();
+  const tait = e => String(e.message).replaceAll(KEY, '***');
+  const minutes = m => { const [h, n] = m.h.split(':'); return +h * 60 + +n; };
+  const commence = m => m.d < auj || m.d == auj && paris(now).min >= minutes(m) + 10; // coup d'envoi passé de 10 minutes
+  const anciens = new Map(matchs.map(m => [m, av.get(cle(m))])), morts = new Set(), doutes = new Set();
+  // 1. Contrôle des liens connus : vidéo supprimée ou privée, ou direct programmé qui n'a jamais démarré
+  try {
+    const ids = [...new Set(matchs.flatMap(m => [m.v, anciens.get(m)?.d == m.d && anciens.get(m).v]).filter(Boolean))], la = new Map();
+    for (let i = 0; i < ids.length; i += 50) for (const v of (await api('videos', { part: 'status,liveStreamingDetails', id: ids.slice(i, i + 50).join(','), maxResults: 50 })).items) la.set(v.id, v);
+    const jamais = v => v?.liveStreamingDetails && !v.liveStreamingDetails.actualStartTime;
+    const avec = matchs.filter(m => m.v), absents = avec.filter(m => !la.has(m.v));
+    if (absents.length > Math.max(5, avec.length / 3)) console.log('::warning::YouTube, trop de vidéos absentes, contrôle ignoré');
+    else for (const m of avec) {
+      const mort = !la.has(m.v), o = anciens.get(m);
+      if (!mort && !(commence(m) && jamais(la.get(m.v)))) continue;
+      // la fédération donne encore le mauvais lien, mais on avait déjà trouvé le bon
+      if (o?.v && o.d == m.d && o.v != m.v && la.has(o.v) && !(commence(m) && jamais(la.get(o.v)))) { m.v = o.v; if (o.n) m.n = 1; else delete m.n; continue; }
+      if (mort) { m.v = ''; delete m.n; morts.add(m); } else doutes.add(m);
+    }
+  } catch (e) { console.log('::warning::YouTube, contrôle des vidéos : ' + tait(e)); }
+  // 2. Recherche sur la chaîne du club, pour les matchs sans lien ou au lien douteux
   const vus = new Map();
-  for (const m of matchs.filter(m => !m.v && CHAINES[m.a] && m.d >= jours(-10) && m.d <= jours(7))) try {
+  for (const m of matchs.filter(m => (!m.v || doutes.has(m)) && CHAINES[m.a] && m.d >= jours(-10) && m.d <= jours(7))) try {
     if (!vus.has(m.a)) {
       const c = CHAINES[m.a], pl = c[0] == '@' ? (await api('channels', { part: 'contentDetails', forHandle: c })).items?.[0]?.contentDetails.relatedPlaylists.uploads : c;
       const ids = pl ? (await api('playlistItems', { part: 'contentDetails', playlistId: pl, maxResults: 50 })).items.map(i => i.contentDetails.videoId) : [];
       vus.set(m.a, ids.length ? (await api('videos', { part: 'liveStreamingDetails,snippet', id: ids.join(',') })).items : []);
     }
-    const [h, mn] = m.h.split(':'), t0 = +h * 60 + +mn;
-    const ok = vus.get(m.a).map(v => { const l = v.liveStreamingDetails, t = l && (l.scheduledStartTime || l.actualStartTime); if (!t) return null; const p = paris(new Date(t)); return p.d == m.d && Math.abs(p.min - t0) <= 90 ? { id: v.id, e: Math.abs(p.min - t0) } : null; }).filter(Boolean).sort((x, y) => x.e - y.e);
-    if (ok[0]) { m.v = ok[0].id; console.log('Direct trouvé', m.a, m.b, m.v); }
-  } catch (e) { console.log('::warning::YouTube, ' + m.a + ' : ' + String(e.message).replaceAll(KEY, '***')); vus.set(m.a, []); }
+    const t0 = minutes(m);
+    const ok = vus.get(m.a).map(v => { const l = v.liveStreamingDetails, t = l && (l.scheduledStartTime || l.actualStartTime); if (!t || v.id == m.v || commence(m) && !l.actualStartTime && doutes.has(m)) return null; const p = paris(new Date(t)); return p.d == m.d && Math.abs(p.min - t0) <= 90 ? { id: v.id, vrai: commence(m) && !l.actualStartTime ? 1 : 0, e: Math.abs(p.min - t0) } : null; }).filter(Boolean).sort((x, y) => x.vrai - y.vrai || x.e - y.e);
+    if (ok[0]) { m.v = ok[0].id; delete m.n; morts.delete(m); console.log('Direct trouvé', m.a, m.b, m.v); }
+  } catch (e) { console.log('::warning::YouTube, ' + m.a + ' : ' + tait(e)); vus.set(m.a, []); }
+  // r = 1 : la vidéo a été retirée ou passée en privé après le match (Tours le fait à chaque fois)
+  for (const m of matchs) if (!m.v && m.d <= auj && (morts.has(m) || anciens.get(m)?.r && anciens.get(m).d == m.d)) m.r = 1;
 }
-// r = 1 : la vidéo a été retirée ou passée en privé après le match (Tours le fait à chaque fois)
-if (KEY) try {
-  const finis = matchs.filter(m => m.v && m.d <= auj), la = new Set();
-  for (let i = 0; i < finis.length; i += 50) for (const v of (await (await lire(YT + 'videos?' + new URLSearchParams({ part: 'status', id: finis.slice(i, i + 50).map(m => m.v).join(','), maxResults: 50, key: KEY }))).json()).items) la.add(v.id);
-  const absents = finis.filter(m => !la.has(m.v));
-  if (absents.length <= Math.max(5, finis.length / 3)) for (const m of absents) { m.v = ''; delete m.n; m.r = 1; }
-  else console.log('::warning::YouTube, trop de vidéos absentes, contrôle ignoré');
-} catch (e) { console.log('::warning::YouTube, contrôle des vidéos : ' + String(e.message).replaceAll(KEY, '***')); }
 // n = 1 : le club bloque l'affichage de sa vidéo hors de YouTube
 for (const m of matchs.filter(m => m.v && av.get(cle(m))?.v != m.v)) try { const r = await fetch(OE + '?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + m.v), { signal: AbortSignal.timeout(15000) }); if (r.status == 401) m.n = 1; } catch {}
 const { maj, ...reste } = vieux || {};
