@@ -1,0 +1,39 @@
+// Lit les pages de nm1.ffbb.com. Fonctions pures, sans réseau.
+export const CODES = {33:'ANG',253:'BER',13303:'BES',296:'BOR',1704:'BOU',341:'CHL',361:'CHM',1719:'CHR',345:'FOU',15605:'LAV',14016:'LSV',14914:'LOO',247:'LOR',14469:'LYO',13367:'MUL',1851:'ORC',256:'PFB',1902:'REN',285:'STV',15487:'SAL',1703:'SCA',2937:'TAR',1844:'TOU',13305:'TRS',15486:'VDS',269:'VIT'};
+export const idVideo = u => (u || '').match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})(?![\w-])/)?.[1] || '';
+// saison : année de septembre
+export function lireMatchs(html, saison) {
+  const out = [], inconnus = new Set();
+  for (const [li] of html.matchAll(/<li class="display-games__third-list__entry[\s\S]*?<\/li>/g)) {
+    const t = li.match(/(\d\d)\/(\d\d)\s+(\d\d:\d\d)/), eq = [...li.matchAll(/\/media\/team\/(\d+)\./g)].map(x => x[1]);
+    if (!t || eq.length < 2) continue;
+    const [a, b] = eq.map(i => CODES[i] || (inconnus.add(i), ''));
+    if (!a || !b) continue;
+    const s = [...li.matchAll(/class="team__score[^"]*">\s*(\d*)\s*</g)].map(x => x[1]);
+    const g = li.match(/Journée\s+(\d+)(?:,\s*Group\s+(\w))?/);
+    const an = +t[2] >= 8 ? saison : saison + 1;
+    out.push({ d: `${an}-${t[2]}-${t[1]}`, h: t[3], j: g?.[1] || '', p: g?.[2] || '', a, b,
+      s: s[0] && s[1] && +s[0] + +s[1] > 0 ? s[0] + '-' + s[1] : '',
+      v: idVideo(li.match(/direct-link" href="([^"]*)"/)?.[1]?.replace(/&amp;/g, '&')),
+      x: li.match(/FFBB\/(\d+)/)?.[1] || '' });
+  }
+  out.sort((m, n) => (m.d + m.h + m.p).localeCompare(n.d + n.h + n.p));
+  return { matchs: out, inconnus: [...inconnus] };
+}
+export function lireClassement(html) {
+  const r = {};
+  for (const [, p, table] of html.matchAll(/poule\s+([A-Z])\s*<\/h2>[\s\S]*?(<table[\s\S]*?<\/table>)/g))
+    r[p] = [...table.matchAll(/<tr>[\s\S]*?<\/tr>/g)].map(([tr]) => {
+      const c = CODES[tr.match(/\/equipe\/(\d+)-/)?.[1]], n = [...tr.matchAll(/<td class="right[^"]*">\s*(-?[\d.]+|-)\s*<\/td>/g)].map(x => +x[1] || 0);
+      return c && n.length >= 5 && n[1] > 0 ? [c, n[0], n[1], n[2], n[3], n.at(-1)] : null;
+    }).filter(Boolean);
+  return r;
+}
+// Refuse des données manifestement incomplètes : on garde alors les anciennes.
+export function verifier(neuf, vieux) {
+  const joues = d => d?.matchs?.filter(m => m.s).length || 0, e = [];
+  if (neuf.matchs.length < 100) e.push(`seulement ${neuf.matchs.length} matchs lus`);
+  if (vieux?.saison == neuf.saison && joues(neuf) < joues(vieux) - 3) e.push(`${joues(neuf)} scores au lieu de ${joues(vieux)}`);
+  for (const p of ['A', 'B']) if ((neuf.classement[p]?.length || 0) < 8) e.push(`classement ${p} incomplet`);
+  return e;
+}

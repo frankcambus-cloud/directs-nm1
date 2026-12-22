@@ -1,0 +1,328 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1d3fb0"><style>body{margin:0}[hidden]{display:none!important}</style><title>Les directs NM1</title>
+<meta name="claude:search" content="Grille télé des matchs de Nationale 1 masculine de basket, saison 2026-2027. On choisit une soirée, on zappe d'un match à l'autre, on ouvre le direct ou le replay YouTube et le live stat FFBB. Avec le classement des deux poules et une fiche par club. Guide TV, agrégateur de lives, calendrier NM1.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1433);--ink:light-dark(#101a45,#f3f5ff);--soft:light-dark(#4b5480,#b3bce6);--line:light-dark(#d5d9ec,#2b3769);--court:#1d3fb0;--wood:#e9ad68;--pick:light-dark(#fbe6cb,#263573);--live:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+h1,h2,.vs{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:36px}h2{font-size:30px;margin-bottom:12px}
+p{margin:0}.soft{color:var(--soft)}
+button,.btn{font:600 16px/1.2 Barlow,sans-serif;min-height:44px;padding:10px 16px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+button[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin-bottom:8px}
+#days button{flex:none}
+.tv{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+.screen{position:relative;aspect-ratio:16/9;background:var(--wood);border-radius:8px;overflow:hidden;color:#fff}
+.screen svg,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(6px,1.4vw,16px);padding:12px 6%}
+.vs{font-size:clamp(20px,2.9vw,36px)}.over .btn{background:#fff;color:#101a45;border:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+#list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#list li{border-bottom:1px solid var(--line)}
+#list button{width:100%;border:0;border-radius:0;text-align:left;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:9px 8px;justify-content:stretch;font-weight:500}
+#list button[aria-current=true]{background:var(--pick)}
+#list small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+.score{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bd{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d3fb0;border:1px solid #b9c2e6;font:700 12px/1 'Barlow Condensed',sans-serif;overflow:hidden}.bd img{width:92%;height:92%;object-fit:contain}.bd:has(img){border-radius:18%}.tm .bd:has(img){width:34px;height:34px;margin-inline:-3px}
+.tm{display:flex;align-items:center;gap:8px;padding:2px 0}.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}.duo>div{display:flex;flex-direction:column;align-items:center;gap:10px}.duo .bd{width:clamp(76px,11vw,132px);height:clamp(76px,11vw,132px);font-size:clamp(19px,2.6vw,30px)}
+.live{color:light-dark(#c8102e,#ff8b98)!important;font-weight:600!important}
+form{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}form label{flex:1 0 100%}
+input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:inherit}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;margin-bottom:20px;border-bottom:1px solid var(--line)}
+nav{display:flex;gap:4px}nav a{font-weight:600;font-size:17px;color:var(--soft);text-decoration:none;padding:12px 14px;border-bottom:4px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--wood)}
+#fav{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;text-align:left;background:var(--pick);border:0;padding:10px 14px;margin-bottom:16px;font-weight:500}#fav .bd{width:44px;height:44px;font-size:15px}#fav b{display:block}#fav u{font-weight:600}
+tr.f td,#list button.f{background:color-mix(in srgb,var(--pick) 45%,transparent)}
+.foot{margin-top:28px;font-size:14px}
+.stat iframe,#stats iframe{width:100%;border:0;display:block;background:#fff}
+#stats{border:1px solid var(--line);border-radius:8px;overflow:hidden}#stats div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;font-weight:600}#stats iframe{height:min(78vh,760px)}
+.tv.on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.on #list{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 24px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:14px;color:var(--soft)}th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}th:nth-child(2),td:nth-child(2){text-align:left}td:nth-child(3){font-weight:600}
+td a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:600;min-height:36px}td a:hover,.cl:hover b{text-decoration:underline}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}.hd h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 24px}.cl{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-items:center;color:inherit;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}.cl .bd{width:56px;height:56px;font-size:18px}.cl span span{display:block;color:var(--soft);font-size:14px}
+.club{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin:16px 0 28px;background:var(--court);color:#fff;border-radius:8px;padding:24px}.club .bd{width:128px;height:128px;font-size:34px}.club h2{font-size:42px;margin-bottom:6px}.club>div{flex:1 1 260px}.club .row{margin-top:16px}.club .btn{background:#fff;color:#101a45;border:0}.club .btn:disabled{background:none;color:#fff;border:1px solid #7f96e0;cursor:default}
+.ms{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.ms button{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;text-align:left;justify-content:stretch;padding:8px 4px;font-weight:500}
+@media(max-width:900px){.screen{aspect-ratio:4/3}.screen.play{aspect-ratio:16/9}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){header{border:0;margin-bottom:12px}nav{width:100%}nav a{flex:1;text-align:center;padding:10px 4px}.tv.on{grid-template-columns:minmax(0,1fr)}.on>section:first-child{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-bottom:8px}.on #add{display:none}.on #info{display:none}#stats iframe{height:640px}.x{display:none}.tv{grid-template-columns:minmax(0,1fr)}.screen{aspect-ratio:4/3}.screen.play{aspect-ratio:16/9}.over{padding:12px 4%}}
+</style>
+</head><body><main>
+<div class="band"><div class="in">
+<header><h1>Les directs NM1</h1><nav aria-label="Rubriques"><a href="#matchs">Matchs</a><a href="#classement">Classement</a><a href="#clubs">Clubs</a></nav></header>
+<div id="v-matchs">
+<button id="fav"></button>
+<div class="top"><p class="soft" id="sum"></p>
+<div class="row" id="filters"><button id="fT" aria-pressed="true">Tout</button><button id="fA" aria-pressed="false">Poule A</button><button id="fB" aria-pressed="false">Poule B</button><button id="scores"></button></div></div>
+<div id="days" aria-label="Choisir une soirée"></div>
+<div class="tv"><section aria-label="Match choisi">
+<div class="screen" id="screen"></div>
+<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
+<form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
+</section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
+</div>
+<div id="v-classement" hidden></div><div id="v-clubs" hidden></div>
+<p class="soft foot">Calendrier, scores, classement et liens relevés sur nm1.ffbb.com le <span id="maj">22 décembre 2026</span>. « En cours » est déduit de l'heure du match. Les matchs du Pôle France n'apparaissent pas dans ce calendrier.</p></div></div>
+</main>
+<script>
+{
+const EMBED=location.protocol.startsWith("http");
+const LOGOS={ANG:'logos/ANG.svg',BER:'logos/BER.svg',BES:'logos/BES.svg',BOR:'logos/BOR.svg',BOU:'logos/BOU.svg',CHL:'logos/CHL.svg',CHM:'logos/CHM.svg',CHR:'logos/CHR.svg',FOU:'logos/FOU.svg',LAV:'logos/LAV.svg',LOO:'logos/LOO.svg',LOR:'logos/LOR.svg',LSV:'logos/LSV.svg',LYO:'logos/LYO.svg',MUL:'logos/MUL.svg',ORC:'logos/ORC.svg',PFB:'logos/PFB.svg',REN:'logos/REN.svg',SAL:'logos/SAL.svg',SCA:'logos/SCA.svg',STV:'logos/STV.svg',TAR:'logos/TAR.svg',TOU:'logos/TOU.svg',TRS:'logos/TRS.svg',VDS:'logos/VDS.svg',VIT:'logos/VIT.svg'}; // code du club : fichier du logo, ex. TOU:'logos/TOU.png'
+const Y='https://www.youtube.com/';
+const C={ANG:['Angers','@etoileangersbasket/streams'],BER:['Berck','@abbrcotedopalesud/streams'],BES:['Besançon','@bskesport25/streams'],BOR:['Bordeaux','@bordeauxmetropolebasketjsa3839/streams'],BOU:['Boulogne-sur-Mer','@BCOBasketball/streams'],CHL:['Challans','@VCBofficiel/streams'],CHM:['Charleville-Mézières','@etoiledecharleville-mezieres/streams'],CHR:['Chartres','@vivapplive/streams'],FOU:['Fougères','https://lsei.tv/direct/'],LAV:['Laval','@uslavalbasket/streams'],LOO:['Loon Plage','@asloon-plage59279/streams'],LOR:['Lorient','@CepLorientBasket/streams'],LSV:["Les Sables d'Olonne",'@LSVBTV/streams'],LYO:['LyonSO','@lyonsobasket9593/streams'],MUL:['Mulhouse','@mulhousemustangs/streams'],ORC:['Orchies','@Basket-Club-Orchies/streams'],PFB:['Pôle France'],REN:['Rennes','@unionrennesbasket6684/streams'],SAL:['Salon-de-Provence','https://www.youtube.com/playlist?list=PLSCfcsYMSEnMtZ8t0mJv0mXcnR3FhVbbR'],SCA:['SCABB','@scabb_tv/streams'],STV:['Saint-Vallier','@saint-vallierbasketdrome4687/streams'],TAR:['Tarbes-Lourdes','@uniontarbeslourdesbasket1282/streams'],TOU:['Toulouse','@toulousebasketballclub/streams'],TRS:['Tours','@ToursM%C3%A9tropoleBasket/streams'],VDS:['Val de Seine','@valdeseinebasketvaldeseine6958/streams'],VIT:['Vitré','c/AuroreVitr%C3%A9BasketBretagne/streams']};
+// date heure journée poule reçoit visiteur score vidéo livestat
+let M=`2026-12-08 20:00 15 A LOO MUL 70-96 - 2875080
+2026-12-11 20:00 15 A LYO ORC 79-54 - 2875083
+2026-12-11 20:00 15 A VDS BES 61-74 fm1GjmCQG8E 2875082
+2026-12-11 20:00 15 A SAL BER 110-103 LLoqnjiokvM 2875078
+2026-12-11 20:00 15 B TAR VIT 59-72 pPyYzbEGT4k 2875263
+2026-12-11 20:00 15 B REN TOU 99-69 oDLU_p-f0Lg 2875264
+2026-12-11 20:00 15 B LSV FOU 73-70 ZfXICEEZlFA 2875266
+2026-12-11 20:00 15 B ANG BOR 64-78 - 2875262
+2026-12-11 20:30 15 A STV CHM 104-94 xYCjUTR6wLE 2875079
+2026-12-11 20:30 15 B LOR TRS 83-74 Lc2v2TOj55g 2875261
+2026-12-11 20:30 15 B CHL CHR 100-62 tqheCSmdGck 2875260
+2026-12-12 20:00 19 A MUL SCA 54-60 - 2875109
+2026-12-15 20:00 16 A ORC VDS 50-86 VJHQDNp-i2Q 2875089
+2026-12-15 20:00 16 A SCA STV 81-95 cIRaeX4rWMw 2875091
+2026-12-15 20:00 16 A BER LYO 65-74 7EinFFwJ2VI 2875088
+2026-12-15 20:00 16 A BOU LOO 85-81 YfBUpoMldKY 2875085
+2026-12-15 20:00 16 A MUL CHM 90-65 a5mXnl65S4o 2875086
+2026-12-15 20:00 16 B BOR TRS 84-67 KKosR_aADI4 2875268
+2026-12-15 20:00 16 B LSV CHL 82-103 tW4z_FnXqYM 2875269
+2026-12-15 20:00 16 B FOU ANG 69-67 X_TtdXOEjME 2875267
+2026-12-15 20:30 16 B TOU TAR 80-63 zgLlVVlm1_4 2875272
+2026-12-15 20:30 16 B LAV REN 85-92 qY4mV3cqHl8 2875271
+2026-12-15 20:30 16 B VIT LOR 75-77 5q66w4dd4Hk 2875273
+2026-12-18 20:00 17 A LOO SCA 88-80 - 2875095
+2026-12-18 20:00 17 A SAL ORC 100-68 bscP5QG9FR8 2875097
+2026-12-18 20:00 17 A CHM BES 84-81 ujjv_v8v8w0 2875096
+2026-12-18 20:00 17 A VDS BER 73-92 - 2875092
+2026-12-18 20:00 17 B ANG VIT 66-73 - 2875277
+2026-12-18 20:00 17 B TRS TOU 89-69 - 2875278
+2026-12-18 20:00 17 B TAR FOU 87-93 - 2875280
+2026-12-18 20:00 17 B REN CHR 107-73 - 2875274
+2026-12-18 20:30 17 A STV MUL 66-63 - 2875094
+2026-12-18 20:30 17 B CHL LAV 89-77 IznhOj35fZU 2875279
+2026-12-18 20:30 17 B LOR BOR 68-86 - 2875276
+2026-12-22 20:00 18 A BOU STV - DmG67b1JRSg 2875105
+2027-01-08 20:00 18 A ORC MUL - - 2875101
+2027-01-08 20:00 18 A SAL LYO - - 2875102
+2027-01-08 20:00 18 A BES LOO - - 2875099
+2027-01-08 20:00 18 B LSV REN - - 2875285
+2027-01-08 20:00 18 B TOU ANG - - 2875281
+2027-01-08 20:30 18 B VIT TRS - - 2875282
+2027-01-08 20:30 18 B CHR TAR - - 2875286
+2027-01-08 20:30 18 B FOU LOR - - 2875287
+2027-01-08 20:30 18 B LAV BOR - - 2875283
+2027-01-09 20:00 18 A SCA CHM - - 2875100
+2027-01-15 20:00 19 A VDS SAL - - 2875108
+2027-01-15 20:00 19 A LYO BOU - - 2875112
+2027-01-15 20:00 19 A LOO BER - - 2875106
+2027-01-15 20:00 19 B BOR VIT - - 2875291
+2027-01-15 20:00 19 B TRS LSV - - 2875289
+2027-01-15 20:00 19 B TAR LAV - - 2875293
+2027-01-15 20:00 19 B ANG CHR - - 2875288
+2027-01-15 20:00 19 B REN CHL - - 2875290
+2027-01-15 20:30 19 A STV BES - - 2875110
+2027-01-15 20:30 19 B LOR TOU - - 2875292
+2027-01-19 20:00 20 A LYO VDS - - 2875117
+2027-01-19 20:00 20 A BOU SCA - - 2875116
+2027-01-19 20:00 20 A LOO ORC - - 2875113
+2027-01-19 20:00 20 A BES MUL - - 2875115
+2027-01-19 20:00 20 A BER CHM - - 2875114
+2027-01-19 20:00 20 B LSV LOR - - 2875301
+2027-01-19 20:30 20 B FOU VIT - - 2875298
+2027-01-19 20:30 20 B CHR TRS - - 2875296
+2027-01-19 20:30 20 B CHL TAR - - 2875300
+2027-01-19 20:30 20 B TOU BOR - - 2875297
+2027-01-19 20:30 20 B LAV ANG - - 2875295
+2027-01-22 20:00 21 A LOO SAL - - 2875122
+2027-01-22 20:00 21 A CHM ORC - - 2875125
+2027-01-22 20:00 21 B REN FOU - - 2875308
+2027-01-22 20:00 21 B ANG CHL - - 2875304
+2027-01-22 20:30 21 A STV BER - - 2875120
+2027-01-22 20:30 21 B VIT TOU - - 2875306
+2027-01-22 20:30 21 B LOR CHR - - 2875302
+2027-01-23 20:00 21 A VDS BOU - - 2875126
+2027-01-23 20:00 21 A SCA BES - - 2875124
+2027-01-23 20:00 21 B TRS LAV - - 2875307
+2027-01-26 20:00 21 B BOR LSV - - 2875303
+2027-01-29 20:00 22 A ORC SCA - - 2875130
+2027-01-29 20:00 22 A LYO STV - - 2875133
+2027-01-29 20:00 22 A SAL CHM - - 2875128
+2027-01-29 20:00 22 A BOU BES - - 2875131
+2027-01-29 20:00 22 B REN TAR - - 2875314
+2027-01-29 20:00 22 B LSV ANG - - 2875309
+2027-01-29 20:30 22 B LAV VIT - - 2875312
+2027-01-29 20:30 22 B CHL TRS - - 2875310
+2027-01-29 20:30 22 B FOU TOU - - 2875313
+2027-01-29 20:30 22 B CHR BOR - - 2875311
+2027-01-30 20:00 22 A BER MUL - - 2875129
+2027-02-05 20:00 23 A CHM VDS - - 2875138
+2027-02-05 20:00 23 A BES ORC - - 2875139
+2027-02-05 20:00 23 A LOO LYO - - 2875137
+2027-02-05 20:00 23 A MUL BOU - - 2875140
+2027-02-05 20:00 23 B TRS REN - - 2875320
+2027-02-05 20:00 23 B TAR LSV - - 2875317
+2027-02-05 20:00 23 B BOR FOU - - 2875322
+2027-02-05 20:30 23 A STV SAL - - 2875136
+2027-02-05 20:30 23 B TOU LAV - - 2875321
+2027-02-05 20:30 23 B VIT CHR - - 2875316
+2027-02-05 20:30 23 B LOR CHL - - 2875318
+2027-02-06 20:00 23 A SCA BER - - 2875134
+2027-02-12 20:00 24 A BOU ORC - - 2875146
+2027-02-12 20:00 24 A SAL MUL - - 2875143
+2027-02-12 20:00 24 A VDS LOO - - 2875141
+2027-02-12 20:00 24 A LYO CHM - - 2875142
+2027-02-12 20:00 24 A BER BES - - 2875145
+2027-02-12 20:00 24 B LSV VIT - - 2875326
+2027-02-12 20:00 24 B TAR LOR - - 2875329
+2027-02-12 20:00 24 B REN ANG - - 2875323
+2027-02-12 20:30 24 B CHR TOU - - 2875327
+2027-02-12 20:30 24 B FOU LAV - - 2875328
+2027-02-12 20:30 24 B CHL BOR - - 2875325
+2027-02-16 20:00 25 A STV VDS - - 2875152
+2027-02-16 20:00 25 A SCA SAL - - 2875150
+2027-02-16 20:00 25 A MUL LYO - - 2875151
+2027-02-16 20:00 25 A CHM BOU - - 2875154
+2027-02-16 20:00 25 A ORC BER - - 2875148
+2027-02-16 20:00 25 B ANG TAR - - 2875335
+2027-02-16 20:00 25 B LOR REN - - 2875334
+2027-02-16 20:00 25 B TOU LSV - - 2875331
+2027-02-16 20:00 25 B TRS FOU - - 2875336
+2027-02-16 20:00 25 B LAV CHR - - 2875330
+2027-02-16 20:00 25 B VIT CHL - - 2875332
+2027-02-19 20:00 26 A LYO SCA - - 2875158
+2027-02-19 20:00 26 A LOO STV - - 2875155
+2027-02-19 20:00 26 A VDS MUL - - 2875157
+2027-02-19 20:00 26 A BER BOU - - 2875161
+2027-02-19 20:00 26 A SAL BES - - 2875159
+2027-02-19 20:00 26 B TAR TRS - - 2875338
+2027-02-19 20:00 26 B CHL TOU - - 2875341
+2027-02-19 20:00 26 B LSV LAV - - 2875342
+2027-02-19 20:00 26 B CHR FOU - - 2875343
+2027-02-19 20:00 26 B REN BOR - - 2875339
+2027-02-19 20:00 26 B LOR ANG - - 2875337`.split('\n').map(l=>{const[d,h,j,p,a,b,s,v0,x]=l.split(' '),v=v0=='-'?'':v0;return{x,d,h,j,p,a,b,s:s&&s!='-'?s:'',v,k:d+a+b}});
+// heure de Paris, été comme hiver
+const kick=m=>{const g=+new Date(m.d+'T'+m.h+':00Z'),p=new Date(g).toLocaleString('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}),o=(+p-+m.h.slice(0,2)+24)%24;return g-o*36e5};
+M.forEach(m=>m.t=kick(m));
+const G='https://nm1.ffbb.com/saison-reguliere/';
+const F={ANG:'33-angers',BER:'253-berck',BES:'13303-besancon',BOR:'296-bordeaux',BOU:'1704-boulogne-sur-mer',CHL:'341-challans',CHM:'361-charleville-mezieres',CHR:'1719-chartres',FOU:'345-fougeres',LAV:'15605-laval',LSV:'14016-les-sables-d-olonne',LOO:'14914-loon-plage',LOR:'247-lorient',LYO:'14469-lyonso',MUL:'13367-mulhouse',ORC:'1851-orchies',PFB:'256-pole-france',REN:'1902-rennes',STV:'285-saint-vallier',SAL:'15487-salon-de-provence',SCA:'1703-scabb',TAR:'2937-tarbes-lourdes',TOU:'1844-toulouse',TRS:'13305-tours',VDS:'15486-val-de-seine',VIT:'269-vitre'};
+// classement FFBB du 22 décembre 2026 : club points joués gagnés perdus différence
+const T={A:'LOO 26 15 11 4 40,SCA 26 15 11 4 106,BOU 23 13 10 3 120,STV 23 15 9 5 84,MUL 23 15 8 7 77,BER 21 14 7 7 34,SAL 21 14 7 7 48,VDS 21 15 6 9 -72,CHM 21 15 6 9 -78,ORC 19 15 4 11 -109,LYO 18 14 4 10 -161,BES 18 14 4 10 -89',B:'REN 28 16 12 4 144,CHL 28 16 12 4 214,FOU 26 16 10 6 -45,VIT 26 16 10 6 32,ANG 24 16 8 8 -18,LOR 24 16 8 8 -49,LSV 24 15 9 6 45,TOU 23 15 8 7 -17,BOR 23 16 7 9 10,TRS 22 16 6 10 8,TAR 21 16 5 11 -55,CHR 20 15 5 10 -132,LAV 17 15 2 13 -137'};
+const R={};for(const p in T)T[p]=T[p].split(',').map((l,i)=>{const[c,pt,mj,v,d,df]=l.split(' ');return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});let maj='22 décembre';
+const live=m=>'https://fibalivestats.dcd.shared.geniussports.com/u/FFBB/'+m.x+'/';
+const bd=c=>`<span class="bd" aria-hidden="true">${LOGOS[c]?`<img src="${LOGOS[c]}" alt="">`:c}</span>`;
+const $=i=>document.getElementById(i);
+let mine={};try{mine=JSON.parse(localStorage.nm1liens||'{}')||{}}catch{}
+const vid=m=>/^[\w-]{11}$/.test(mine[m.k]||'')?mine[m.k]:m.v;
+const inapp=m=>EMBED&&vid(m)&&!(m.full?m.n&&!mine[m.k]:m.a=='VIT'); // certains clubs bloquent l'affichage hors de YouTube
+const search=q=>Y+'results?search_query='+encodeURIComponent(q);
+const chan=c=>!C[c][1]?search('NM1 basket '+C[c][0]+' live'):C[c][1].startsWith('http')?C[c][1]:Y+C[c][1];
+const href=m=>vid(m)?Y+'watch?v='+vid(m):chan(m.a);
+const st=m=>{const n=Date.now();return n<m.t?0:n<m.t+81e5?1:2};
+const label=m=>vid(m)?['Voir le direct','Regarder le direct','Revoir le match'][st(m)]:m.a=='SAL'?'Ouvrir la playlist':C[m.a][1]?'Ouvrir la chaîne':'Chercher sur YouTube';
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let D=[...new Set(M.map(m=>m.d))];
+const fd=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',...o});
+const mem=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v}catch{}};
+let fav=C[mem('nm1favori')]?mem('nm1favori'):'TOU';const mf=m=>m.a==fav||m.b==fav;
+let day=D.find(d=>d>=today)||D.at(-1),pool='T',sc=mem('nm1scores')=='1',cur,playing=false;
+const L=()=>M.filter(m=>m.d==day&&(pool=='T'||m.p==pool)).sort((x,y)=>mf(y)-mf(x));
+const court=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1600" height="900" fill="#e9ad68"/>${Array.from({length:15},(_,i)=>`<path d="M0 ${i*60}H1600" stroke="#d99a55" stroke-width="2"/>`).join('')}<rect x="60" y="50" width="1480" height="800" fill="#1d3fb0"/><g fill="#18348f"><rect x="60" y="300" width="250" height="300"/><rect x="1290" y="300" width="250" height="300"/></g><g fill="none" stroke="#7f96e0" stroke-width="5"><rect x="60" y="50" width="1480" height="800"/><path d="M60 110H240A390 390 0 0 1 240 790H60M1540 110H1360A390 390 0 0 0 1360 790H1540"/><rect x="60" y="300" width="250" height="300"/><rect x="1290" y="300" width="250" height="300"/></g></svg>`;
+let shownv='';
+function screen(ids){shownv='';
+ const s=$('screen'),m=cur;playing=!!m&&!$('v-matchs').hidden&&inapp(m);s.classList.toggle('play',playing);
+ if(!m){s.innerHTML=court+'<div class="over"><p class="vs">Pas de match dans cette poule ce soir-là</p></div>';$('info').textContent='';$('add').hidden=$('addb').hidden=true;stats();return}
+ $('addb').hidden=false;$('add').hidden=true;$('addb').setAttribute('aria-expanded',false);
+ if(playing&&inapp(m)){const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';shownv=m.k;f.title=C[m.a][0]+' - '+C[m.b][0];f.src=Y+'embed/'+vid(m)+'?rel=0'+(ids?.length?'&playlist='+ids.join(','):'');s.replaceChildren(f)}
+ else{s.innerHTML=court+`<div class="over"><p>${st(m)==1?'En cours':fd(m.d,{weekday:'long',day:'numeric',month:'long'})+' à '+m.h.replace(':','h')}</p><div class="duo">${[m.a,m.b].map(c=>`<div>${bd(c)}<p class="vs">${C[c][0]}</p></div>`).join('')}</div>${inapp(m)?`<button class="btn" id="go">${label(m)}</button>`:`<a class="btn" target="_blank" rel="noopener" href="${href(m)}">${label(m)}${EMBED&&vid(m)?' sur YouTube':''}</a>`}</div>`;
+  if($('go'))$('go').onclick=()=>{playing=true;screen()}}
+ $('info').textContent=C[m.a][0]+' reçoit '+C[m.b][0]+', journée '+m.j+', poule '+m.p;
+ $('url').value='';$('msg').textContent='';stats();
+}
+let on=false,shown='';
+function stats(){
+ const m=cur,p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
+ $('ls').innerHTML=!m?'':EMBED?`<button id="lsb" aria-pressed="${on}">Live stat${sp}</button>`:`<a class="btn" target="_blank" rel="noopener" href="${live(m)}">Live stat FFBB${sp}</a>`;
+ if($('lsb'))$('lsb').onclick=()=>{on=!on;stats();$('lsb').focus()};
+ const o=EMBED&&on&&m;p.hidden=!o;document.querySelector('.tv').classList.toggle('on',!!o);
+ if(!o){p.innerHTML='';shown='';return}
+ if(shown!=m.k){shown=m.k;p.innerHTML=`<div><span>Live stat FFBB</span><a class="btn" target="_blank" rel="noopener" href="${live(m)}">Ouvrir à part</a></div><iframe title="Live stat ${C[m.a][0]} - ${C[m.b][0]}" src="${live(m)}"></iframe>`}
+}
+const ord=n=>n+(n==1?'er':'e');
+const rk=c=>R[c]?ord(R[c].i)+' de la poule '+R[c].p:'Hors classement';
+const ext=(u,t)=>`<a class="btn" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+function standings(){$('v-classement').innerHTML=`<div class="hd"><h2>Classement au ${maj}</h2>${ext(G+'classement','Classement à jour sur FFBB')}</div><div class="two">${['A','B'].map(p=>`<div><h2>Poule ${p}</h2><table><thead><tr><th></th><th>Club</th><th>Pts</th><th class="x">J</th><th>V</th><th>D</th><th>Diff</th></tr></thead><tbody>${T[p].map(o=>`<tr class="${o.c==fav?'f':''}"><td>${o.i}</td><td><a href="#club-${o.c.toLowerCase()}">${bd(o.c)}${C[o.c][0]}</a></td><td>${o.pt}</td><td class="x">${o.mj}</td><td>${o.v}</td><td>${o.d}</td><td>${o.df}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`}
+function clubs(){$('v-clubs').innerHTML='<h2>Les clubs</h2><div class="grid">'+Object.keys(C).sort((a,b)=>(b==fav)-(a==fav)||C[a][0].localeCompare(C[b][0],'fr')).map(c=>`<a class="cl" href="#club-${c.toLowerCase()}">${bd(c)}<span><b>${C[c][0]}</b><span>${c==fav?'Club favori, ':''}${rk(c)}</span></span></a>`).join('')+'</div>'}
+function club(c){
+ const o=R[c],l=M.filter(m=>m.a==c||m.b==c),row=m=>`<li><button data-k="${m.k}"><span>${fd(m.d,{weekday:'short',day:'numeric',month:'short'})}</span><span class="tm">${bd(m.a==c?m.b:m.a)}${m.a==c?'reçoit':'chez'} ${C[m.a==c?m.b:m.a][0]}</span><span class="score">${st(m)==2?(sc?m.s:''):m.h.replace(':','h')}</span></button></li>`;
+ const past=l.filter(m=>st(m)==2).reverse(),next=l.filter(m=>st(m)<2);
+ $('v-clubs').innerHTML=`<a class="btn" href="#clubs">Tous les clubs</a><div class="club">${bd(c)}<div><h2>${C[c][0]}</h2><p>${rk(c)}${o?`, ${o.v} victoires et ${o.d} défaites`:''}</p><div class="row">${ext(G+'equipe/'+F[c],'Page du club FFBB')}${ext(chan(c),!C[c][1]?'Chercher sur YouTube':c=='FOU'?'Directs sur LSEI':c=='SAL'?'Playlist YouTube':'Chaîne YouTube')}<button class="btn" id="star" data-c="${c}" ${c==fav?'disabled':''}>${c==fav?'Ton club favori':'Choisir comme favori'}</button></div></div></div>${l.length?`<div class="two"><div><h2>Prochains matchs</h2><ul class="ms">${next.map(row).join('')}</ul></div><div><div class="hd" style="margin-bottom:12px"><h2>Derniers matchs</h2><button id="sc2"></button></div><ul class="ms">${past.map(row).join('')}</ul></div></div>`:'<p>Ses matchs ne figurent pas dans le calendrier de la fédération.</p>'}`;scl();
+}
+$('v-clubs').onclick=e=>{if(e.target.id=='sc2'){flip();route();$('sc2').focus();return}if(e.target.id=='star'){fav=e.target.dataset.c;mem('nm1favori',fav);route();$('star').focus();return}const b=e.target.closest('[data-k]');if(!b)return;show(M.find(x=>x.k==b.dataset.k))};
+function route(e){
+ const quiet=e===true;
+ const h=location.hash.slice(1),c=h.startsWith('club-')?h.slice(5).toUpperCase():'',v=C[c]||h=='clubs'?'clubs':h=='classement'?'classement':'matchs';
+ for(const x of['matchs','classement','clubs'])$('v-'+x).hidden=x!=v;
+ for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(v=='clubs')C[c]?club(c):clubs();
+ if(v=='classement')standings();
+ if(v=='matchs'){favbar();days();list();if(!playing||shownv!=cur?.k)screen();else stats()}else if(playing)screen()
+ if(h&&!quiet)scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+function list(){
+ const l=L();
+ $('list').innerHTML=l.map((m,i)=>`<li><button class="${mf(m)?'f':''}" data-i="${i}" aria-current="${m==cur}"><span>${m.h.replace(':','h')}</span><span><span class="tm">${bd(m.a)}${C[m.a][0]}</span><span class="tm">${bd(m.b)}${C[m.b][0]}</span><small class="${st(m)==1?'live':''}">${st(m)==1?'En cours, ':''}${vid(m)?(st(m)==2?'replay':'lien du direct'):m.a=='SAL'?'playlist du club':C[m.a][1]?'chaîne du club':'lien à trouver'}</small></span><span class="score">${sc?m.s:''}</span></button></li>`).join('');
+ const n=l.filter(vid).length;
+ $('sum').textContent=(day==today?'Ce soir, ':'')+fd(day,{weekday:'long',day:'numeric',month:'long'})+' : '+l.length+(l.length>1?' matchs, ':' match, ')+n+(n>1?' liens vidéo directs':' lien vidéo direct');
+ $('chain').hidden=!(l.filter(m=>inapp(m)&&st(m)==2).length>1);
+}
+function days(){$('days').innerHTML=D.map(d=>`<button data-d="${d}" aria-pressed="${d==day}">${d==today?'Ce soir':fd(d,{weekday:'short',day:'numeric',month:'short'})}</button>`).join('');const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-60}
+function reset(){playing=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find(m=>st(m)==1)||l[0];list();screen()}
+function pick(m){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(!inapp(m))playing=false;list();screen()}
+function zap(n){const l=L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.i;pick(L()[i]);$('list').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})}};
+for(const p of 'TAB')$('f'+p).onclick=()=>{pool=p;for(const q of 'TAB')$('f'+q).setAttribute('aria-pressed',q==p);reset()};
+const scl=()=>{for(const b of document.querySelectorAll('#scores,#sc2'))b.textContent=sc?'Masquer les scores':'Afficher les scores'};
+const flip=()=>{sc=!sc;mem('nm1scores',sc?'1':'0');list();stats();scl()};
+$('scores').onclick=flip;scl();
+$('addb').onclick=()=>{const o=$('add').hidden;$('add').hidden=!o;$('addb').setAttribute('aria-expanded',o);if(o)$('url').focus()};
+function favbar(){const n=M.find(m=>mf(m)&&st(m)<2),b=$('fav');b.hidden=!n;if(!n)return;const h=n.a==fav;b.innerHTML=`${bd(fav)}<span><b>${C[fav][0]} ${h?'reçoit':'va chez'} ${C[h?n.b:n.a][0]}</b>${st(n)==1?'En cours':n.d==today?'Ce soir à '+n.h.replace(':','h'):fd(n.d,{weekday:'long',day:'numeric',month:'long'})+' à '+n.h.replace(':','h')}</span><u>Voir</u>`;b.onclick=()=>show(n)}
+function show(m){day=m.d;if(pool!='T'&&pool!=m.p)$('fT').click();playing=false;cur=m;location.hash=='#matchs'?route():location.hash='matchs'}
+$('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
+$('chain').onclick=()=>{const l=L().filter(m=>inapp(m)&&st(m)==2);cur=l[0];playing=true;list();screen(l.slice(1).map(vid))};
+addEventListener('keydown',e=>{if(e.target.closest?.('input,#days')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
+$('add').onsubmit=e=>{e.preventDefault();const x=$('url').value.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})(?![\w-])/);if(!x){$('msg').textContent='Ce lien ne ressemble pas à une vidéo YouTube.';return}mine[cur.k]=x[1];let ok=true;try{localStorage.nm1liens=JSON.stringify(mine)}catch{ok=false}list();screen();$('add').hidden=false;$('addb').setAttribute('aria-expanded',true);$('msg').textContent=ok?'Lien enregistré.':'Lien pris en compte, mais ce navigateur ne le gardera pas.'};
+standings();// données tenues à jour par le programme (site/data.json) ; sans elles, celles ci-dessus restent
+let tag='';
+async function sync(){
+ try{
+  const q=await fetch('data.json',{cache:'no-cache'});if(!q.ok)return;const j=await q.json();
+  if(j.maj==tag||!(j.matchs?.length>=100)||!j.matchs.every(m=>C[m.a]&&C[m.b]&&/^\d{4}-\d\d-\d\d$/.test(m.d)&&/^\d\d:\d\d$/.test(m.h)))return;
+  const first=!tag;tag=j.maj;
+  M=j.matchs.map(m=>({d:m.d,h:m.h,j:String(+m.j||''),p:/^[A-Z]$/.test(m.p)?m.p:'',a:m.a,b:m.b,s:/^\d+-\d+$/.test(m.s)?m.s:'',v:/^[\w-]{11}$/.test(m.v)?m.v:'',x:/^\d+$/.test(m.x)?m.x:'',n:m.n,full:1,k:m.d+m.a+m.b}));M.forEach(m=>m.t=kick(m));
+  D=[...new Set(M.map(m=>m.d))];
+  for(const c in R)delete R[c];
+  for(const p of['A','B'])T[p]=(j.classement?.[p]||[]).filter(l=>C[l[0]]).map((l,i)=>{const[c,...n]=l,[pt,mj,v,d,df]=n.map(Number);return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});
+  const u=new Date(j.maj),f=o=>u.toLocaleString('fr-FR',{timeZone:'Europe/Paris',...o});maj=f({day:'numeric',month:'long'});$('maj').textContent=f({day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const k=cur?.k;if(first||!D.includes(day))day=D.find(d=>d>=today)||D.at(-1);
+  if(first){days();reset()}else cur=L().find(m=>m.k==k)||L()[0];
+  const keep=playing&&shownv==cur?.k&&!first;route(keep);
+ }catch{}
+}
+days();reset();route();if(EMBED){sync();setInterval(sync,3e5)}setInterval(()=>{list();favbar()},60000);
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

@@ -1,2 +1,13 @@
-# directs-nm1
-Vivez en live le championnat de NM1 de basket
+# Les directs NM1
+
+Grille des matchs de Nationale 1 masculine : directs, replays, live stat, classement, clubs.
+
+- `site/` : l'appli.
+- `maj/` : le programme qui lit nm1.ffbb.com et écrit `site/data.json`.
+- `.github/workflows/maj.yml` : les horaires. Une fois par heure en journée, toutes les 10 minutes environ en soirée.
+
+Mise en route : Settings, Pages, Source « GitHub Actions », puis Actions, « Mise a jour des matchs », Run workflow.
+
+Facultatif : une clé YouTube Data API dans Settings, Secrets and variables, Actions, sous le nom `YT_KEY`. Elle sert à trouver les directs que la fédération n'a pas encore publiés.
+
+Si la lecture échoue, l'appli garde les dernières données connues et GitHub signale l'échec.
