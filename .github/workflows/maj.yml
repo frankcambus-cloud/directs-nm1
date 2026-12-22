@@ -3,20 +3,25 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      essai:
+        description: Simuler une panne de la FFBB pour tester l'alerte
+        type: boolean
+        default: false
   schedule:
-    - cron: '7 5-16 * * *'
-    - cron: '3,13,23,33,43,53 17-22 * * *'
+    - cron: '7 5-22 * * *'
 permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 concurrency:
   group: maj
   cancel-in-progress: false
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.d.outputs.page_url }}
@@ -28,8 +33,18 @@ jobs:
       - id: m
         name: Lire la FFBB
         continue-on-error: true
-        run: node maj/maj.mjs
+        run: |
+          set +e
+          for n in 1 2 3; do
+            [ $n -gt 1 ] && sleep 120
+            node maj/maj.mjs 2>&1 | tee "$RUNNER_TEMP/journal"
+            r=${PIPESTATUS[0]}
+            [ $r = 0 ] && ! grep -qE 'Club inconnu|contrôle des vidéos' "$RUNNER_TEMP/journal" && exit 0
+          done
+          echo "probleme=oui" >> "$GITHUB_OUTPUT"
+          exit $r
         env:
+          FFBB_URL: ${{ inputs.essai && 'https://nm1.ffbb.com/essai-de-panne/' || '' }}
           YT_KEY: ${{ secrets.YT_KEY }}
       - id: c
         name: Enregistrer si quelque chose a change
@@ -42,6 +57,8 @@ jobs:
           git commit -m "Mise a jour des matchs"
           git push
           echo "neuf=oui" >> "$GITHUB_OUTPUT"
+      - name: Pages de partage
+        run: node maj/pages.mjs
       - if: steps.c.outputs.neuf == 'oui' || github.event_name != 'schedule'
         uses: actions/upload-pages-artifact@v3
         with:
@@ -49,6 +66,25 @@ jobs:
       - id: d
         if: steps.c.outputs.neuf == 'oui' || github.event_name != 'schedule'
         uses: actions/deploy-pages@v4
-      - name: Signaler un echec de lecture
-        if: steps.m.outcome == 'failure'
-        run: exit 1
+      - name: Alerter en cas de panne
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PANNE: ${{ steps.m.outputs.probleme == 'oui' || job.status == 'failure' }}
+          ESSAI: ${{ inputs.essai }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          T="Les directs NM1 : la mise à jour est en panne"
+          N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json number,title | jq -r --arg t "$T" '[.[]|select(.title==$t)][0].number // empty')
+          if [ "$PANNE" = true ]; then
+            [ -n "$N" ] && exit 0
+            {
+              [ "$ESSAI" = true ] && printf '**Ceci est un essai, tout va bien.**\n\n'
+              printf "L'appli reste en ligne avec les dernières données connues, mais elle ne se met plus à jour correctement (3 essais ratés de suite).\n\nCe que dit le robot :\n\n"
+              printf '```\n'; tail -n 8 "$RUNNER_TEMP/journal" 2>/dev/null; printf '```\n\n'
+              printf 'Journal complet : %s\n\nCe message se fermera tout seul quand ça remarchera.\n' "$LIEN"
+            } > "$RUNNER_TEMP/texte"
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$T" --body-file "$RUNNER_TEMP/texte" --assignee "$GITHUB_REPOSITORY_OWNER"
+          elif [ -n "$N" ]; then
+            gh issue close -R "$GITHUB_REPOSITORY" "$N" --comment "C'est reparti : la mise à jour fonctionne à nouveau."
+          fi

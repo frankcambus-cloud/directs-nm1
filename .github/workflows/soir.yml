@@ -1,0 +1,52 @@
+name: Soirs de match
+# GitHub reveille les robots avec du retard. Ici, une fois reveille, le robot reste
+# debout et relit la FFBB toutes les 5 minutes jusqu'au dernier score du jour.
+on:
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: Verifier que ce robot sait lancer la publication
+        type: boolean
+        default: false
+  schedule:
+    - cron: '11,41 11-21 * * *'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: soir
+  cancel-in-progress: false
+jobs:
+  soir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Suivre les matchs du jour
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          ESSAI: ${{ inputs.essai }}
+        run: |
+          set +e
+          [ "$ESSAI" = true ] && { gh workflow run maj.yml --ref main; exit $?; }
+          git config user.name "maj-nm1"
+          git config user.email "maj-nm1@users.noreply.github.com"
+          while [ "$(node maj/soir.mjs)" = oui ] && [ $SECONDS -lt 20000 ]; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node maj/maj.mjs || echo "Lecture ratee, nouvel essai dans 5 minutes."
+            if ! git diff --quiet -- site/data.json; then
+              git add site/data.json
+              git commit -qm "Mise a jour des matchs (soir)"
+              if git push -q origin HEAD:main; then
+                gh workflow run maj.yml --ref main || echo "::warning::Publication non lancee"
+              else
+                git reset -q --hard origin/main
+              fi
+            fi
+            sleep 300
+          done
+          echo "Plus de score a attendre."

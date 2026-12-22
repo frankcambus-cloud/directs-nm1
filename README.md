@@ -4,13 +4,15 @@ Grille des matchs de Nationale 1 masculine : directs, replays, live stat, classe
 
 - `site/` : l'appli.
 - `maj/` : le programme qui lit nm1.ffbb.com et écrit `site/data.json`.
-- `.github/workflows/maj.yml` : les horaires. Une fois par heure en journée, toutes les 10 minutes environ en soirée.
+- `.github/workflows/maj.yml` : lecture chaque heure et mise en ligne.
+- `.github/workflows/soir.yml` : les jours de match, relit la FFBB toutes les 5 minutes jusqu'au dernier score.
+- `maj/pages.mjs` : les pages de partage, une par affiche.
 
 Mise en route : Settings, Pages, Source « GitHub Actions », puis Actions, « Mise a jour des matchs », Run workflow.
 
 Facultatif : une clé YouTube Data API dans Settings, Secrets and variables, Actions, sous le nom `YT_KEY`. Elle sert à trouver les directs que la fédération n'a pas encore publiés.
 
-Si la lecture échoue, l'appli garde les dernières données connues et GitHub signale l'échec.
+Si la lecture échoue, l'appli garde les dernières données connues et un ticket (onglet Issues) est ouvert, puis fermé tout seul au retour à la normale.
 
 ## Droits
 

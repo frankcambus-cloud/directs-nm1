@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="tele-192.png"><link rel="apple-touch-icon" href="tele-192.png"><meta name="theme-color" content="#1d3fb0"><style>body{margin:0}[hidden]{display:none!important}</style><title>Les directs NM1</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="tele-192.png"><link rel="apple-touch-icon" href="tele-192.png"><meta name="theme-color" content="#1d3fb0"><meta property="og:type" content="website"><meta property="og:title" content="Les directs NM1"><meta property="og:description" content="Les matchs de Nationale 1 masculine en vidéo, au même endroit."><meta property="og:url" content="https://frankcambus-cloud.github.io/directs-nm1/"><meta property="og:image" content="https://frankcambus-cloud.github.io/directs-nm1/partage.png"><meta name="twitter:card" content="summary_large_image"><style>body{margin:0}[hidden]{display:none!important}</style><title>Les directs NM1</title>
 <meta name="claude:search" content="Grille télé des matchs de Nationale 1 masculine de basket, saison 2026-2027. On choisit une soirée, on zappe d'un match à l'autre, on ouvre le direct ou le replay YouTube et le live stat FFBB. Avec le classement des deux poules et une fiche par club. Guide TV, agrégateur de lives, calendrier NM1.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 <div class="row" id="filters"><div class="seg"><button id="fT" aria-pressed="true">Tout</button><button id="fA" aria-pressed="false">Poule A</button><button id="fB" aria-pressed="false">Poule B</button></div><button id="scores"></button></div></div>
 <div class="tv"><section aria-label="Match choisi">
 <div id="duel" hidden></div><div class="screen" id="screen"></div>
-<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
+<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="share" hidden>Partager ce match</button><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
 <form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div></div></div>
@@ -293,7 +293,7 @@ function screen(ids){shownv='';
 }
 let on=false,shown='';
 function stats(){
- const m=cur,p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
+ const m=cur;$('share').hidden=!EMBED||!m;const p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
  $('ls').innerHTML=!m?'':EMBED?`<button id="lsb" class="hot" aria-pressed="${on}">Live stat${sp}</button>`:`<a class="btn hot" target="_blank" rel="noopener" href="${live(m)}">Live stat FFBB${sp}</a>`;
  if($('lsb'))$('lsb').onclick=()=>{on=!on;if(on&&cur)track('livestat','Live stat ouvert');stats();$('lsb').focus()};
  const o=EMBED&&on&&m;p.hidden=!o;document.querySelector('.tv').classList.toggle('on',!!o);
@@ -311,8 +311,13 @@ function club(c){
  $('v-clubs').innerHTML=`<a class="btn" href="#clubs">Tous les clubs</a><div class="club half" style="${hue(K[c].split(' ')[0])}">${bd(c)}<div><h2>${C[c][0]}</h2><p>${rk(c)}${o?`, ${o.v} victoires et ${o.d} défaites`:''}</p><div class="row">${ext(G+'equipe/'+F[c],'Page du club FFBB')}${ext(chan(c),!C[c][1]?'Chercher sur YouTube':c=='FOU'?'Directs sur LSEI':c=='SAL'?'Playlist YouTube':'Chaîne YouTube')}<button class="btn" id="star" data-c="${c}" ${c==fav?'disabled':''}>${c==fav?'Ton club favori':'Choisir comme favori'}</button></div></div></div>${l.length?`<div class="two"><div><h2>Prochains matchs</h2><ul class="ms">${next.map(row).join('')}</ul></div><div><div class="hd" style="margin-bottom:12px"><h2>Derniers matchs</h2><button id="sc2"></button></div><ul class="ms">${past.map(row).join('')}</ul></div></div>`:'<p>Ses matchs ne figurent pas dans le calendrier de la fédération.</p>'}`;scl();
 }
 $('v-clubs').onclick=e=>{if(e.target.id=='sc2'){flip();route();$('sc2').focus();return}if(e.target.id=='star'){fav=e.target.dataset.c;mem('nm1favori',fav);route();$('star').focus();return}const b=e.target.closest('[data-k]');if(!b)return;show(M.find(x=>x.k==b.dataset.k))};
+// lien partagé : #match-tou-ang ouvre l'appli sur cette affiche
+let want='';
+const slug=m=>(m.a+'-'+m.b).toLowerCase();
+function aller(){const l=M.filter(m=>slug(m)==want),m=l.find(m=>m.d>=today)||l.at(-1);if(!m)return;if(pool!='T')$('fT').click();if(!sc&&st(m)==2)on=false;playing=false;day=m.d;cur=m}
 function route(e){
- const quiet=e===true;
+ const quiet=e===true,lien=location.hash.match(/^#match-([a-z]{3}-[a-z]{3})$/);
+ if(lien){want=lien[1];try{history.replaceState(null,'','#matchs')}catch{}aller();track('lien-partage','Arrivée par un lien partagé')}
  const h=location.hash.slice(1),c=h.startsWith('club-')?h.slice(5).toUpperCase():'',v=C[c]||h=='clubs'?'clubs':h=='classement'?'classement':'matchs';
  for(const x of['matchs','classement','clubs'])$('v-'+x).hidden=x!=v;
  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
@@ -344,6 +349,12 @@ $('scores').onclick=flip;scl();
 $('addb').onclick=()=>{const o=$('add').hidden;$('add').hidden=!o;$('addb').setAttribute('aria-expanded',o);if(o)$('url').focus()};
 function favbar(){const n=M.find(m=>mf(m)&&st(m)<2),b=$('fav');b.hidden=!n;if(!n)return;const h=n.a==fav;b.className='half';b.style=hue(K[fav].split(' ')[0]);b.innerHTML=`${bd(fav)}<span><b>${C[fav][0]} ${h?'reçoit':'va chez'} ${C[h?n.b:n.a][0]}</b>${st(n)==1?'En cours':n.d==today?'Ce soir à '+n.h.replace(':','h'):fd(n.d,{weekday:'long',day:'numeric',month:'long'})+' à '+n.h.replace(':','h')}</span><u>Voir</u>`;b.onclick=()=>show(n)}
 function show(m){day=m.d;if(pool!='T'&&pool!=m.p)$('fT').click();playing=false;cur=m;track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);location.hash=='#matchs'?route():location.hash='matchs'}
+$('share').onclick=async()=>{
+ const m=cur,b=$('share'),url=new URL('m/'+slug(m)+'.html',location.origin+location.pathname).href,text=C[m.a][0]+' - '+C[m.b][0]+', '+fd(m.d,{weekday:'long',day:'numeric',month:'long'})+' à '+hr(m)+', en vidéo sur Les directs NM1';
+ track('partage','Match partagé');
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'Les directs NM1',text,url});return}catch(x){if(x.name=='AbortError')return}
+ let ok=true;try{await navigator.clipboard.writeText(text+' : '+url)}catch{ok=false}
+ b.textContent=ok?'Lien copié':'Copie impossible ici';setTimeout(()=>b.textContent='Partager ce match',2500)};
 $('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
 $('chain').onclick=()=>{const l=L().filter(m=>inapp(m)&&st(m)==2);cur=l[0];playing=true;list();screen(l.slice(1).map(vid))};
 addEventListener('keydown',e=>{if(e.target.closest?.('input,#days')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
@@ -361,7 +372,7 @@ async function sync(){
   for(const p of['A','B'])T[p]=(j.classement?.[p]||[]).filter(l=>C[l[0]]).map((l,i)=>{const[c,...n]=l,[pt,mj,v,d,df]=n.map(Number);return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});
   const u=new Date(j.maj),f=o=>u.toLocaleString('fr-FR',{timeZone:'Europe/Paris',...o});maj=f({day:'numeric',month:'long'});$('maj').textContent=f({day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const k=cur?.k;if(first||!D.includes(day))day=D.find(d=>d>=today)||D.at(-1);
-  if(first){days();reset()}else cur=L().find(m=>m.k==k)||L()[0];
+  if(first){days();reset();if(want)aller()}else cur=L().find(m=>m.k==k)||L()[0];
   const keep=playing&&shownv==cur?.k&&!first;route(keep);
  }catch{}
 }
