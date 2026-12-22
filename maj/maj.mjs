@@ -33,6 +33,14 @@ if (KEY) {
     if (ok[0]) { m.v = ok[0].id; console.log('Direct trouvé', m.a, m.b, m.v); }
   } catch (e) { console.log('::warning::YouTube, ' + m.a + ' : ' + String(e.message).replaceAll(KEY, '***')); vus.set(m.a, []); }
 }
+// r = 1 : la vidéo a été retirée ou passée en privé après le match (Tours le fait à chaque fois)
+if (KEY) try {
+  const finis = matchs.filter(m => m.v && m.d <= auj), la = new Set();
+  for (let i = 0; i < finis.length; i += 50) for (const v of (await (await lire(YT + 'videos?' + new URLSearchParams({ part: 'status', id: finis.slice(i, i + 50).map(m => m.v).join(','), maxResults: 50, key: KEY }))).json()).items) la.add(v.id);
+  const absents = finis.filter(m => !la.has(m.v));
+  if (absents.length <= Math.max(5, finis.length / 3)) for (const m of absents) { m.v = ''; delete m.n; m.r = 1; }
+  else console.log('::warning::YouTube, trop de vidéos absentes, contrôle ignoré');
+} catch (e) { console.log('::warning::YouTube, contrôle des vidéos : ' + String(e.message).replaceAll(KEY, '***')); }
 // n = 1 : le club bloque l'affichage de sa vidéo hors de YouTube
 for (const m of matchs.filter(m => m.v && av.get(cle(m))?.v != m.v)) try { const r = await fetch(OE + '?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + m.v), { signal: AbortSignal.timeout(15000) }); if (r.status == 401) m.n = 1; } catch {}
 const { maj, ...reste } = vieux || {};
