@@ -425,7 +425,7 @@ async function sync(){
   for(const p of['A','B'])T[p]=(j.classement?.[p]||[]).filter(l=>C[l[0]]).map((l,i)=>{const[c,...n]=l,[pt,mj,v,d,df]=n.map(Number);return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});
   const u=new Date(j.maj),f=o=>u.toLocaleString('fr-FR',{timeZone:'Europe/Paris',...o});maj=f({day:'numeric',month:'long'});$('maj').textContent=f({day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const k=cur?.k,v0=cur&&vid(cur);if(first||!D.includes(day))day=D.find(d=>d>=today)||D.at(-1);
-  if(first){days();reset();if(want)aller()}else cur=L().find(m=>m.k==k)||L()[0];
+  if(first){$('mxg').replaceChildren();mxd='';mx=[];days();reset();if(want)aller()}else cur=L().find(m=>m.k==k)||L()[0];
   if(cur&&vid(cur)!=v0)shownv='';const keep=playing&&shownv==cur?.k&&!first;route(keep);
  }catch{}
 }
