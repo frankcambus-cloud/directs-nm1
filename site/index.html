@@ -87,7 +87,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div></div></div>
 <div class="band main"><div class="in"><div id="v-classement" hidden></div><div id="v-clubs" hidden></div>
-<p class="soft foot">Calendrier, scores, classement et liens relevés sur nm1.ffbb.com le <span id="maj">22 décembre 2026</span>. « En cours » est déduit de l'heure du match. Les matchs du Pôle France n'apparaissent pas dans ce calendrier.</p>
+<p class="soft foot">Calendrier, scores, classement et liens relevés sur nm1.ffbb.com le <span id="maj">22 décembre 2026</span>. « En cours » est déduit de l'heure du match et du score final. Les matchs du Pôle France n'apparaissent pas dans ce calendrier.</p>
 <p class="soft foot" id="aud" hidden style="margin-top:10px">Les visites sont comptées de façon anonyme, avec GoatCounter. <button id="nocpt"></button></p></div></div>
 </main>
 <script>
@@ -252,7 +252,7 @@ const inapp=m=>EMBED&&vid(m)&&!(m.full?m.n&&!mine[m.k]:m.v=='5q66w4dd4Hk'); // c
 const search=q=>Y+'results?search_query='+encodeURIComponent(q);
 const chan=c=>!C[c][1]?search('NM1 basket '+C[c][0]+' live'):C[c][1].startsWith('http')?C[c][1]:Y+C[c][1];
 const href=m=>vid(m)?Y+'watch?v='+vid(m):chan(m.a);
-const st=m=>{const n=Date.now();return n<m.t?0:n<m.t+81e5?1:2};
+const st=m=>{const n=Date.now();return n<m.t?0:!m.s&&n<m.t+81e5?1:2};
 const label=m=>vid(m)?['Voir le direct','Regarder le direct','Revoir le match'][st(m)]:m.a=='SAL'?'Ouvrir la playlist':C[m.a][1]?'Ouvrir la chaîne':'Chercher sur YouTube';
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let D=[...new Set(M.map(m=>m.d))];
