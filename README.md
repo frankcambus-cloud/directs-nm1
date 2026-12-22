@@ -11,3 +11,7 @@ Mise en route : Settings, Pages, Source « GitHub Actions », puis Actions, « M
 Facultatif : une clé YouTube Data API dans Settings, Secrets and variables, Actions, sous le nom `YT_KEY`. Elle sert à trouver les directs que la fédération n'a pas encore publiés.
 
 Si la lecture échoue, l'appli garde les dernières données connues et GitHub signale l'échec.
+
+## Droits
+
+© 2026 Frank Cambus. Tous droits réservés, voir `LICENSE`. Projet personnel, sans lien officiel avec la FFBB.
