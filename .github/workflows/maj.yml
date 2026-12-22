@@ -74,7 +74,7 @@ jobs:
           ESSAI: ${{ inputs.essai }}
           LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          T="Les directs NM1 : la mise à jour est en panne"
+          T="Hoop Side : la mise à jour est en panne"
           N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json number,title | jq -r --arg t "$T" '[.[]|select(.title==$t)][0].number // empty')
           if [ "$PANNE" = true ]; then
             [ -n "$N" ] && exit 0
