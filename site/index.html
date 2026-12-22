@@ -15,7 +15,7 @@ button,.btn{font:600 16px/1.2 Barlow,sans-serif;min-height:44px;padding:10px 16p
 button:hover,.btn:hover{filter:brightness(.95)}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.hot{background:var(--ball);color:#1c1008}.hot[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hot2[aria-pressed=true]{background:var(--ball);color:#1c1008}.hot{background:var(--ball);color:#1c1008}.hot[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* bandeau */
 .top0{background:var(--court);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;min-height:76px}
@@ -93,7 +93,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 <a id="multi" href="#multiplex" hidden></a>
 <div class="tv"><section aria-label="Match choisi">
 <div id="duel" hidden></div><div class="screen" id="screen"></div>
-<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="share" hidden>Partager ce match</button><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
+<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" class="hot2" aria-pressed="false" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="share" hidden>Partager ce match</button><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
 <form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div></div></div>
@@ -294,14 +294,27 @@ const L=()=>M.filter(m=>m.d==day&&(pool=='T'||m.p==pool)).sort((x,y)=>mf(y)-mf(x
 const lines='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="6"><path d="M44 45H1556V855H44ZM800 45V855M44 317.7H357.2V582.3H44M357.2 352.8A97.2 97.2 0 0 1 357.2 547.2M44 93.6H205.5A364.5 364.5 0 0 1 205.5 806.4H44M108.8 382.5H129.1A67.5 67.5 0 0 1 129.1 517.5H108.8M108.8 401.4V498.6M1556 317.7H1242.8V582.3H1556M1242.8 352.8A97.2 97.2 0 0 0 1242.8 547.2M1556 93.6H1394.5A364.5 364.5 0 0 0 1394.5 806.4H1556M1491.2 382.5H1471A67.5 67.5 0 0 0 1471 517.5H1491.2M1491.2 401.4V498.6"/><circle cx="800" cy="450" r="97.2"/><circle cx="129.1" cy="450" r="14"/><circle cx="1471" cy="450" r="14"/></g></svg>';
 const hr=m=>m.h.replace(':','h');
 let shownv='';
-function screen(ids){shownv='';
+// enchaîner la soirée : à la fin d'une vidéo, la suivante démarre toute seule
+let chn=false,fini=null;
+const suite=()=>vus.slice(vus.indexOf(cur)+1).find(m=>inapp(m)&&st(m)==2);
+function dit(){
+ const m=cur,b=$('chain');b.setAttribute('aria-pressed',chn);b.textContent=chn?'Enchaînement activé':'Enchaîner la soirée';if(!m)return;
+ const n=chn&&suite();$('info').textContent='Journée '+m.j+(m.p?', poule '+m.p:'')+(!chn?'':n?'. Ensuite, automatiquement : '+C[n.a][0]+' - '+C[n.b][0]:'. Dernière vidéo de la soirée');
+}
+function avance(){const n=suite();if(n)pick(n,true);else{chn=false;dit();$('info').textContent+='. La soirée est terminée.'}}
+addEventListener('message',e=>{
+ const f=$('screen').querySelector('iframe');if(!chn||!f||e.origin!='https://www.youtube.com'||e.source!=f.contentWindow||fini==f)return;
+ let d;try{d=JSON.parse(e.data)}catch{return}
+ if((d.event=='onStateChange'?d.info:d.info?.playerState)===0){fini=f;avance()}
+});
+function screen(auto){shownv='';
  const s=$('screen'),m=cur;playing=!!m&&!$('v-matchs').hidden&&inapp(m);s.classList.toggle('play',playing);$('duel').hidden=!playing;
  if(!m){$('duel').hidden=true;s.innerHTML='<div class="none"><p class="vs">Pas de match dans cette poule ce soir-là</p></div>';$('info').textContent='';$('add').hidden=$('addb').hidden=true;stats();return}
  $('addb').hidden=false;$('add').hidden=true;$('addb').setAttribute('aria-expanded',false);
- if(playing&&inapp(m)){const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';shownv=m.k;const[x,y]=duo(m);$('duel').innerHTML=`<div class="half" style="${x}">${bd(m.a)}<span>${C[m.a][0]}</span></div><div class="mid">${st(m)==1?'En direct':hr(m)}</div><div class="half" style="${y}">${bd(m.b)}<span>${C[m.b][0]}</span></div>`;f.title=C[m.a][0]+' - '+C[m.b][0];f.src=Y+'embed/'+vid(m)+'?rel=0'+(ids?.length?'&playlist='+ids.join(','):'');s.replaceChildren(f)}
+ if(playing&&inapp(m)){const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';shownv=m.k;const[x,y]=duo(m);$('duel').innerHTML=`<div class="half" style="${x}">${bd(m.a)}<span>${C[m.a][0]}</span></div><div class="mid">${st(m)==1?'En direct':hr(m)}</div><div class="half" style="${y}">${bd(m.b)}<span>${C[m.b][0]}</span></div>`;f.title=C[m.a][0]+' - '+C[m.b][0];f.src=Y+'embed/'+vid(m)+'?rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(auto===true?'&autoplay=1':'');f.onload=()=>f.contentWindow.postMessage('{"event":"listening","id":1}','https://www.youtube.com');s.replaceChildren(f)}
  else{const[x,y]=duo(m);s.innerHTML=`<div class="poster">${[[m.a,x],[m.b,y]].map(([c,h])=>`<div class="half" style="${h}">${bd(c)}<p class="vs">${C[c][0]}</p></div>`).join('')}${lines}<p class="when">${st(m)==1?'En cours':(m.d==today?'Ce soir':fd(m.d,{weekday:'short',day:'numeric',month:'short'}))+' à '+hr(m)}</p>${inapp(m)?`<button class="btn" id="go">${label(m)}</button>`:`<a class="btn" target="_blank" rel="noopener" href="${href(m)}">${label(m)}${EMBED&&vid(m)?' sur YouTube':''}</a>`}</div>`;
   if($('go'))$('go').onclick=()=>{playing=true;screen()}}
- $('info').textContent='Journée '+m.j+(m.p?', poule '+m.p:'');
+ dit();
  $('url').value='';$('msg').textContent='';stats();
 }
 let on=false,shown='';
@@ -388,9 +401,9 @@ function list(){
  $('chain').hidden=!(l.filter(m=>inapp(m)&&st(m)==2).length>1);
 }
 function days(){$('days').innerHTML=D.map(d=>{return`<button data-d="${d}" aria-pressed="${d==day}"><span>${d==today?'Ce soir':fd(d,{weekday:'short'}).replace('.','')}</span><span class="big">${+d.slice(8)}</span><span>${fd(d,{month:'short'})}</span></button>`}).join('');const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-($('days').clientWidth-78)/2}
-function reset(){playing=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find(m=>st(m)==1)||l[0];if(cur&&!sc&&st(cur)==2)on=false;list();screen()}
-function pick(m){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(m)track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);if(!inapp(m))playing=false;list();screen()}
-function zap(n){const l=L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
+function reset(){playing=false;chn=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find(m=>st(m)==1)||l[0];if(cur&&!sc&&st(cur)==2)on=false;list();screen()}
+function pick(m,auto){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(m)track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);if(!inapp(m))playing=false;list();screen(auto)}
+function zap(n){const l=chn?L().filter(m=>inapp(m)&&st(m)==2):L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=vus[b.dataset.i];pick(m);$('list').querySelector(`[data-i="${vus.indexOf(m)}"]`)?.focus({preventScroll:true})}};
 for(const p of 'TAB')$('f'+p).onclick=()=>{pool=p;for(const q of 'TAB')$('f'+q).setAttribute('aria-pressed',q==p);reset()};
@@ -409,7 +422,7 @@ $('share').onclick=async()=>{
 // logo : retour à l'accueil, sur la soirée du jour ou la prochaine
 $('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();on=false;day=D.find(d=>d>=today)||D.at(-1);$('fT').click();location.hash=='#matchs'?route():location.hash='matchs';scrollTo(0,0)};
 $('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
-$('chain').onclick=()=>{const l=L().filter(m=>inapp(m)&&st(m)==2);cur=l[0];playing=true;list();screen(l.slice(1).map(vid))};
+$('chain').onclick=()=>{chn=!chn;if(chn){track('enchainer','Enchaîner la soirée');if(!(inapp(cur)&&st(cur)==2)){const n=suite()||vus.find(m=>inapp(m)&&st(m)==2);if(n){pick(n);return}}}dit()};
 addEventListener('keydown',e=>{if(e.target.closest?.('input,#days')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
 $('add').onsubmit=e=>{e.preventDefault();const x=$('url').value.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})(?![\w-])/);if(!x){$('msg').textContent='Ce lien ne ressemble pas à une vidéo YouTube.';return}mine[cur.k]=x[1];let ok=true;try{localStorage.nm1liens=JSON.stringify(mine)}catch{ok=false}list();screen();$('add').hidden=false;$('addb').setAttribute('aria-expanded',true);$('msg').textContent=ok?'Lien enregistré.':'Lien pris en compte, mais ce navigateur ne le gardera pas.'};
 standings();// données tenues à jour par le programme (site/data.json) ; sans elles, celles ci-dessus restent
