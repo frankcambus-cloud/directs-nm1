@@ -70,7 +70,8 @@ td a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div>
 <div id="v-classement" hidden></div><div id="v-clubs" hidden></div>
-<p class="soft foot">Calendrier, scores, classement et liens relevés sur nm1.ffbb.com le <span id="maj">22 décembre 2026</span>. « En cours » est déduit de l'heure du match. Les matchs du Pôle France n'apparaissent pas dans ce calendrier.</p></div></div>
+<p class="soft foot">Calendrier, scores, classement et liens relevés sur nm1.ffbb.com le <span id="maj">22 décembre 2026</span>. « En cours » est déduit de l'heure du match. Les matchs du Pôle France n'apparaissent pas dans ce calendrier.</p>
+<p class="soft foot" id="aud" hidden style="margin-top:10px">Les visites sont comptées de façon anonyme, avec GoatCounter. <button id="nocpt"></button></p></div></div>
 </main>
 <script>
 {
@@ -236,6 +237,22 @@ let D=[...new Set(M.map(m=>m.d))];
 const fd=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',...o});
 const mem=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v}catch{}};
 let fav=C[mem('nm1favori')]?mem('nm1favori'):'TOU';const mf=m=>m.a==fav||m.b==fav;
+// compteur de visites GoatCounter : vide = éteint. N'enregistre ni le favori ni les liens ajoutés.
+const GC='directs-nm1';
+const compte=EMBED&&GC&&location.hostname.endsWith('.github.io');
+const file=[];let gc=null;
+const track=(path,title)=>{if(!compte||mem('nm1noncompte')=='1')return;const o={path,title,event:path!='appli'};gc?gc.count(o):file.push(o)};
+if(compte){
+ $('aud').hidden=false;const nb=$('nocpt'),lib=()=>nb.textContent=mem('nm1noncompte')=='1'?'Me compter à nouveau':'Ne pas me compter';lib();
+ nb.onclick=()=>{mem('nm1noncompte',mem('nm1noncompte')=='1'?'0':'1');lib()};
+ if(mem('nm1noncompte')!='1'){
+  window.goatcounter={no_onload:true,no_events:true};
+  const e=document.createElement('script');e.async=true;e.src='https://gc.zgo.at/count.js';e.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';
+  e.onload=()=>{if(window.goatcounter?.count){gc=window.goatcounter;file.splice(0).forEach(o=>gc.count(o))}};document.head.append(e);
+ }
+ track('appli','Ouverture de l\'appli');
+ if(matchMedia('(display-mode: standalone)').matches)track('appli-installee','Ouverte depuis l\'icône');
+}
 let day=D.find(d=>d>=today)||D.at(-1),pool='T',sc=mem('nm1scores')=='1',cur,playing=false;
 const L=()=>M.filter(m=>m.d==day&&(pool=='T'||m.p==pool)).sort((x,y)=>mf(y)-mf(x));
 const court=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1600" height="900" fill="#e9ad68"/>${Array.from({length:15},(_,i)=>`<path d="M0 ${i*60}H1600" stroke="#d99a55" stroke-width="2"/>`).join('')}<rect x="60" y="50" width="1480" height="800" fill="#1d3fb0"/><g fill="#18348f"><rect x="60" y="300" width="250" height="300"/><rect x="1290" y="300" width="250" height="300"/></g><g fill="none" stroke="#7f96e0" stroke-width="5"><rect x="60" y="50" width="1480" height="800"/><path d="M60 110H240A390 390 0 0 1 240 790H60M1540 110H1360A390 390 0 0 0 1360 790H1540"/><rect x="60" y="300" width="250" height="300"/><rect x="1290" y="300" width="250" height="300"/></g></svg>`;
@@ -254,7 +271,7 @@ let on=false,shown='';
 function stats(){
  const m=cur,p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
  $('ls').innerHTML=!m?'':EMBED?`<button id="lsb" aria-pressed="${on}">Live stat${sp}</button>`:`<a class="btn" target="_blank" rel="noopener" href="${live(m)}">Live stat FFBB${sp}</a>`;
- if($('lsb'))$('lsb').onclick=()=>{on=!on;stats();$('lsb').focus()};
+ if($('lsb'))$('lsb').onclick=()=>{on=!on;if(on&&cur)track('livestat','Live stat ouvert');stats();$('lsb').focus()};
  const o=EMBED&&on&&m;p.hidden=!o;document.querySelector('.tv').classList.toggle('on',!!o);
  if(!o){p.innerHTML='';shown='';return}
  if(shown!=m.k){shown=m.k;p.innerHTML=`<div><span>Live stat FFBB</span><a class="btn" target="_blank" rel="noopener" href="${live(m)}">Ouvrir à part</a></div><iframe title="Live stat ${C[m.a][0]} - ${C[m.b][0]}" src="${live(m)}"></iframe>`}
@@ -276,6 +293,7 @@ function route(e){
  for(const x of['matchs','classement','clubs'])$('v-'+x).hidden=x!=v;
  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  if(v=='clubs')C[c]?club(c):clubs();
+ if(!quiet&&v!='matchs')track(v,v=='clubs'?'Rubrique Clubs':'Rubrique Classement');
  if(v=='classement')standings();
  if(v=='matchs'){favbar();days();list();if(!playing||shownv!=cur?.k)screen();else stats()}else if(playing)screen()
  if(h&&!quiet)scrollTo(0,0);
@@ -290,7 +308,7 @@ function list(){
 }
 function days(){$('days').innerHTML=D.map(d=>`<button data-d="${d}" aria-pressed="${d==day}">${d==today?'Ce soir':fd(d,{weekday:'short',day:'numeric',month:'short'})}</button>`).join('');const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-60}
 function reset(){playing=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find(m=>st(m)==1)||l[0];list();screen()}
-function pick(m){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(!inapp(m))playing=false;list();screen()}
+function pick(m){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(m)track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);if(!inapp(m))playing=false;list();screen()}
 function zap(n){const l=L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.i;pick(L()[i]);$('list').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})}};
@@ -300,7 +318,7 @@ const flip=()=>{sc=!sc;mem('nm1scores',sc?'1':'0');list();stats();scl()};
 $('scores').onclick=flip;scl();
 $('addb').onclick=()=>{const o=$('add').hidden;$('add').hidden=!o;$('addb').setAttribute('aria-expanded',o);if(o)$('url').focus()};
 function favbar(){const n=M.find(m=>mf(m)&&st(m)<2),b=$('fav');b.hidden=!n;if(!n)return;const h=n.a==fav;b.innerHTML=`${bd(fav)}<span><b>${C[fav][0]} ${h?'reçoit':'va chez'} ${C[h?n.b:n.a][0]}</b>${st(n)==1?'En cours':n.d==today?'Ce soir à '+n.h.replace(':','h'):fd(n.d,{weekday:'long',day:'numeric',month:'long'})+' à '+n.h.replace(':','h')}</span><u>Voir</u>`;b.onclick=()=>show(n)}
-function show(m){day=m.d;if(pool!='T'&&pool!=m.p)$('fT').click();playing=false;cur=m;location.hash=='#matchs'?route():location.hash='matchs'}
+function show(m){day=m.d;if(pool!='T'&&pool!=m.p)$('fT').click();playing=false;cur=m;track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);location.hash=='#matchs'?route():location.hash='matchs'}
 $('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
 $('chain').onclick=()=>{const l=L().filter(m=>inapp(m)&&st(m)==2);cur=l[0];playing=true;list();screen(l.slice(1).map(vid))};
 addEventListener('keydown',e=>{if(e.target.closest?.('input,#days')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
