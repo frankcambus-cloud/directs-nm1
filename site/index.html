@@ -58,6 +58,10 @@ input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 16px;min
 .tv.on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.on #list{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .et{background:none;color:inherit;padding:0;width:46px;height:46px;min-height:46px;display:grid;place-items:center;border-radius:50%;flex:none}.et:hover{background:rgb(127 127 127/.25);filter:none}.et svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.et[aria-pressed=true] svg{fill:currentColor}
 .clw{position:relative;border-radius:14px}.clw .cl{height:100%}.clw .et{position:absolute;right:4px;top:4px}.nomf{display:flex;align-items:center;gap:10px}.nomf .et svg{width:34px;height:34px}.nomf .et{width:52px;height:52px}
+/* outils sous la vidéo et filtres */
+button svg{width:21px;height:21px;flex:none}.ib{width:46px;padding:0;display:inline-grid;place-items:center}.nu{background:none}.nu:hover{background:light-dark(#eceef6,#2a3149);filter:none}.dit{width:auto;padding:10px 14px}#chain,#scores{display:inline-flex;align-items:center;gap:9px}#chain[hidden]{display:none}.bar #info{flex:1 1 auto}.outils{flex-wrap:nowrap;align-items:center}
+@media(max-width:680px){#scores{padding:4px 13px 4px 11px;gap:7px;font-size:14px;line-height:1.1;text-align:left}#scores span span{display:block}#filters{width:100%;justify-content:space-between;flex-wrap:nowrap;gap:6px}#filters .seg button{padding-inline:12px}.bar{gap:4px 8px}.bar #info{flex:1 1 130px}.outils{width:100%;gap:6px}.outils #share{margin-left:auto}#chain{padding-inline:10px}}
+@media(max-width:345px){#filters{flex-wrap:wrap}}
 /* multiplex */
 .wide{max-width:1900px;margin:auto}#mxc button{padding:6px 14px 6px 8px}#mxc .bd{width:30px;height:30px}#mxc button[aria-pressed=true]{background:var(--court);color:#fff}#mxc .x{font-size:20px;line-height:1;margin-left:2px}#mxn{margin-top:10px}#mxc button:disabled{opacity:.7;cursor:default;filter:none}
 #mxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}#mxg.n1{grid-template-columns:minmax(0,1100px);justify-content:center}
@@ -101,7 +105,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 <a id="multi" href="#multiplex" hidden></a>
 <div class="tv"><section aria-label="Match choisi">
 <div id="duel" hidden></div><div class="screen" id="screen"></div>
-<div class="bar"><p id="info" aria-live="polite"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="chain" class="hot2" aria-pressed="false" hidden>Enchaîner la soirée</button><span id="ls"></span><button id="share" hidden>Partager ce match</button><button id="addb" aria-expanded="false" aria-controls="add">Ajouter un lien</button></div></div>
+<div class="bar"><p id="info" aria-live="polite"></p><button id="chain" class="hot2 nu" aria-pressed="false" hidden></button><div class="row outils"><div class="seg"><button id="prev" class="ib" aria-label="Match précédent" title="Match précédent"></button><button id="next" class="ib" aria-label="Match suivant" title="Match suivant"></button></div><span id="ls"></span><button id="share" class="ib nu" aria-label="Partager ce match" title="Partager ce match" hidden></button><button id="addb" class="ib nu" aria-label="Ajouter un lien vidéo" title="Ajouter un lien vidéo" aria-expanded="false" aria-controls="add"></button></div></div>
 <form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div></div></div>
@@ -307,10 +311,13 @@ const lines='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" ari
 const hr=m=>m.h.replace(':','h');
 let shownv='';
 // enchaîner la soirée : à la fin d'une vidéo, la suivante démarre toute seule
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC={prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',share:'M12 15V4M8 7.5L12 3.5l4 4M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12',addb:'M12 5v14M5 12h14',chain:'M4 6h11M4 12h7M4 18h7M15 12.5v6l5-3z',oeil:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z',cache:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4.5 4.5l15 15'};
+for(const k of['prev','next','share','addb'])$(k).innerHTML=ico(IC[k]);
 let chn=false,fini=null;
 const suite=()=>vus.slice(vus.indexOf(cur)+1).find(m=>inapp(m)&&st(m)==2);
 function dit(){
- const m=cur,b=$('chain');b.setAttribute('aria-pressed',chn);b.textContent=chn?'Enchaînement activé':'Enchaîner la soirée';if(!m)return;
+ const m=cur,b=$('chain');b.setAttribute('aria-pressed',chn);b.innerHTML=ico(IC.chain)+`<span>${chn?'Enchaînement activé':'Enchaîner la soirée'}</span>`;if(!m)return;
  const n=chn&&suite();$('info').textContent='Journée '+m.j+(m.p?', poule '+m.p:'')+(!chn?'':n?'. Ensuite, automatiquement : '+C[n.a][0]+' - '+C[n.b][0]:'. Dernière vidéo de la soirée');
 }
 function avance(){const n=suite();if(n)pick(n,true);else{chn=false;dit();$('info').textContent+='. La soirée est terminée.'}}
@@ -331,7 +338,7 @@ function screen(auto){shownv='';
 }
 let on=false,shown='';
 function stats(){
- const m=cur;$('share').hidden=!EMBED||!m;$('addb').hidden=!m||!!m.v&&!mine[m.k]&&!perdu(m);if($('addb').hidden){$('add').hidden=true;$('addb').setAttribute('aria-expanded',false)}const p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
+ const m=cur;$('share').hidden=!EMBED||!m;$('addb').hidden=!m||!!m.v&&!mine[m.k]&&!perdu(m);if($('addb').hidden){$('add').hidden=true;$('addb').setAttribute('aria-expanded',false)}const p=$('stats'),sp=m&&!sc&&st(m)==2?' et score':'';
  $('ls').innerHTML=!m?'':EMBED?`<button id="lsb" class="hot" aria-pressed="${on}">Live stat${sp}</button>`:`<a class="btn hot" target="_blank" rel="noopener" href="${live(m)}">Live stat FFBB${sp}</a>`;
  if($('lsb'))$('lsb').onclick=()=>{on=!on;if(on&&cur)track('livestat','Live stat ouvert');stats();$('lsb').focus()};
  const o=EMBED&&on&&m;p.hidden=!o;document.querySelector('.tv').classList.toggle('on',!!o);
@@ -362,7 +369,7 @@ function aller(){const l=M.filter(m=>slug(m)==want),m=l.find(m=>m.d>=today)||l.a
 // multiplex : jusqu'à 4 vidéos côte à côte. Chacun lance ses vidéos, une seule a le son.
 const MX=4,tel=matchMedia('(max-width:599px)');
 let mx=[],son='',gr='',mxd='';
-const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,hp='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z';
+const hp='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z';
 // agrandir ne déplace aucune vidéo dans la page : elles continuent toutes
 function taille(){if(!mx.includes(gr)||mx.length<2)gr='';$('mxg').className='n'+mx.length+(gr?' g':'');for(const d of $('mxg').children){const o=d.dataset.k==gr,b=d.querySelector('.gd'),t=tel.matches?(o?'Ne plus fixer':'Fixer en haut'):o?'Réduire':'Agrandir';d.classList.toggle('big',o);b.setAttribute('aria-label',t+' '+d.querySelector('iframe').title);d.querySelector('.hdm').title=t;b.innerHTML=ico(tel.matches?(o?'M4 5h16M12 9v11M7 15l5 5 5-5':'M4 5h16M12 20V9M7 14l5-5 5 5'):o?'M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6':'M4 10V4h6M20 14v6h-6M4 4l6 6M20 20l-6-6')+`<span>${t}</span>`}}
 const soirfc=()=>{const ok=D.filter(d=>M.filter(m=>m.d==d&&inapp(m)).length>1);return ok.filter(d=>d<=today).at(-1)||ok[0]||''};
@@ -414,7 +421,7 @@ function list(){
  const tm=(m,c,k)=>{const q=sc&&m.s?m.s.split('-').map(Number):0;return`<span class="tm ${q&&q[k]<q[1-k]?'lo':''}">${bd(c)}${C[c][0]}${q?`<i>${q[k]}</i>`:''}</span>`};
  $('list').innerHTML=l.map((m,i)=>`<li><button class="${mf(m)?'f':''}" data-i="${i}" aria-current="${m==cur}"><span class="meta"><span>${hr(m)}</span>${st(m)==1&&!perdu(m)?'<span class="live">En cours</span>':`<span>${perdu(m)?(st(m)==1?'Direct pas encore lancé':'Pas de replay'):vid(m)?(st(m)==2?(m.s?'Replay':'Vidéo, score en attente'):'Direct prêt'):m.r?'Vidéo retirée':st(m)==2?'Pas de replay':'Pas encore de lien'}</span>`}</span>${tm(m,m.a,0)}${tm(m,m.b,1)}</button></li>`).join('');
  const n=l.filter(m=>vid(m)&&!perdu(m)).length;
- const w=fd(day,{weekday:'long',day:'numeric',month:'long'});$('sum').innerHTML=`<h2>${day==today?'Ce soir':w[0].toUpperCase()+w.slice(1)}</h2><p class="soft">Nationale 1 masculine. ${l.length} match${l.length>1?'s':''}, ${n?n+(day<today?' replay':day==today?' vidéo':' direct')+(n>1?'s':'')+(day>today?n>1?' prêts':' prêt':''):day<today?'aucun replay':'aucun direct annoncé pour l\'instant'}${!sc&&l.some(m=>m.s)?', scores masqués':''}</p>`;
+ const w=fd(day,{weekday:'long',day:'numeric',month:'long'});$('sum').innerHTML=`<h2>${day==today?'Ce soir':w[0].toUpperCase()+w.slice(1)}</h2><p class="soft">Nationale 1 masculine. ${l.length} match${l.length>1?'s':''}, ${n?n+(day<today?' replay':day==today?' vidéo':' direct')+(n>1?'s':'')+(day>today?n>1?' prêts':' prêt':''):day<today?'aucun replay':'aucun direct annoncé pour l\'instant'}</p>`;
  const fc=mxl();$('multi').hidden=fc.length<2;$('navfc').hidden=!(EMBED&&soirfc());
  if(fc.length>1)$('multi').innerHTML=`<span class="mini" aria-hidden="true">${fc.slice(0,4).map(m=>{const[x,y]=duo(m);return`<i><b class="half" style="${x}"></b><b class="half" style="${y}"></b></i>`}).join('')}</span><span><b>Full Court : ${tel.matches?'4 matchs à la fois':'jusqu\'à 4 matchs en même temps'}</b><span class="dsc">${fc.length} matchs en vidéo ${day==today?'ce soir':'ce soir-là'}. </span></span><span class="btn hot">Ouvrir</span>`;
  $('chain').hidden=!(l.filter(m=>inapp(m)&&st(m)==2).length>1);
@@ -426,7 +433,7 @@ function zap(n){const l=chn?L().filter(m=>inapp(m)&&st(m)==2):L();if(l.length)pi
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=vus[b.dataset.i];pick(m);$('list').querySelector(`[data-i="${vus.indexOf(m)}"]`)?.focus({preventScroll:true})}};
 for(const p of 'TAB')$('f'+p).onclick=()=>{pool=p;for(const q of 'TAB')$('f'+q).setAttribute('aria-pressed',q==p);reset()};
-const scl=()=>{for(const b of document.querySelectorAll('#scores'))b.textContent=sc?'Masquer les scores':'Afficher les scores'};
+const scl=()=>{for(const b of document.querySelectorAll('#scores')){b.innerHTML=ico(sc?IC.oeil:IC.cache)+`<span>Scores <span>${sc?'visibles':'masqués'}</span></span>`;b.title=sc?'Cliquer pour masquer les scores':'Cliquer pour afficher les scores'}};
 const flip=()=>{sc=!sc;mem('nm1scores',sc?'1':'0');list();stats();scl()};
 $('scores').onclick=flip;scl();
 $('addb').onclick=()=>{const o=$('add').hidden;$('add').hidden=!o;$('addb').setAttribute('aria-expanded',o);if(o)$('url').focus()};
@@ -439,7 +446,7 @@ $('share').onclick=async()=>{
  track('partage','Match partagé');
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'Hoop Side',text,url});return}catch(x){if(x.name=='AbortError')return}
  let ok=true;try{await navigator.clipboard.writeText(text+' : '+url)}catch{ok=false}
- b.textContent=ok?'Lien copié':'Copie impossible ici';setTimeout(()=>b.textContent='Partager ce match',2500)};
+ b.classList.add('dit');b.textContent=ok?'Lien copié':'Copie impossible ici';setTimeout(()=>{b.classList.remove('dit');b.innerHTML=ico(IC.share)},2500)};
 // logo : retour à l'accueil, sur la soirée du jour ou la prochaine
 $('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();on=false;day=D.find(d=>d>=today)||D.at(-1);$('fT').click();location.hash=='#matchs'?route():location.hash='matchs';scrollTo(0,0)};
 $('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
