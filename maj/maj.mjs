@@ -21,6 +21,12 @@ if (pb.length) { console.log('::error::Mise à jour refusée, les anciennes donn
 const cle = m => m.j + m.p + m.a + m.b, av = new Map((vieux?.matchs || []).map(m => [cle(m), m]));
 // un lien trouvé auparavant n'est pas perdu si la fédération ne le donne pas
 for (const m of matchs) { const o = av.get(cle(m)); if (!m.v && o?.v && o.d == m.d) m.v = o.v; if (o?.v == m.v && o?.n) m.n = 1; }
+// Une chaîne de club diffuse aussi les jeunes, la réserve, des interviews... On les écarte d'après le titre.
+const net = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const NM1 = /\bnm ?1\b|nationale (masculine )?1\b/, AUTRES = /\bu ?(1[0-9]|2[0-3])\b|\bespoirs?\b|\bn[mf] ?[23]\b|\bnf ?1\b|\blf ?2\b|\blfb\b|\bpn[mf]\b|\breserve\b|feminin|\bcadet|\bjunior|\bminime|\bbenjamin/, PAROLE = /interview|conference|podcast|resume|highlight|temps forts|presentation/;
+const VILLES = {ANG:'angers',BER:'berck',BES:'besancon',BOR:'bordeaux|jsa',BOU:'boulogne|bcob',CHL:'challans',CHM:'charleville',CHR:'chartres',FOU:'fougeres',LAV:'laval',LSV:'sables',LOO:'loon',LOR:'lorient',LYO:'lyon',MUL:'mulhouse',ORC:'orchies',REN:'rennes',STV:'vallier|svbd',SAL:'salon|psb',SCA:'scabb|chamond',TAR:'tarbes',TOU:'toulouse|tbc',TRS:'tours',VDS:'val de seine|vsb',VIT:'vitre'};
+// écart toléré avec l'heure du match : 0 = ce n'est pas ce match
+const marge = (titre, m) => { const t = net(titre); if (PAROLE.test(t) || AUTRES.test(t) && !NM1.test(t)) return 0; return NM1.test(t) || VILLES[m.b] && new RegExp('\\b(' + VILLES[m.b] + ')').test(t) ? 90 : 45; };
 const jours = n => paris(new Date(+now + n * 864e5)).d;
 if (KEY) {
   const api = async (r, q) => (await lire(YT + r + '?' + new URLSearchParams({ ...q, key: KEY }))).json();
@@ -31,7 +37,9 @@ if (KEY) {
   // 1. Contrôle des liens connus : vidéo supprimée ou privée, ou direct programmé qui n'a jamais démarré
   try {
     const ids = [...new Set(matchs.flatMap(m => [m.v, anciens.get(m)?.d == m.d && anciens.get(m).v]).filter(Boolean))], la = new Map();
-    for (let i = 0; i < ids.length; i += 50) for (const v of (await api('videos', { part: 'status,liveStreamingDetails', id: ids.slice(i, i + 50).join(','), maxResults: 50 })).items) la.set(v.id, v);
+    for (let i = 0; i < ids.length; i += 50) for (const v of (await api('videos', { part: 'status,liveStreamingDetails,snippet', id: ids.slice(i, i + 50).join(','), maxResults: 50 })).items) la.set(v.id, v);
+    // simple signalement : direct dont le jour ou le titre ne colle pas avec le match
+    for (const m of matchs) { const v = la.get(m.v), t = v?.liveStreamingDetails?.actualStartTime; if (t && (paris(new Date(t)).d != m.d || !marge(v.snippet?.title, m))) console.log('Lien à vérifier', m.d, m.a, m.b, m.v, '|', v.snippet?.title, '|', t); }
     const jamais = v => v?.liveStreamingDetails && !v.liveStreamingDetails.actualStartTime;
     const avec = matchs.filter(m => m.v), absents = avec.filter(m => !la.has(m.v));
     if (absents.length > Math.max(5, avec.length / 3)) console.log('::warning::YouTube, trop de vidéos absentes, contrôle ignoré');
@@ -52,7 +60,7 @@ if (KEY) {
       vus.set(m.a, ids.length ? (await api('videos', { part: 'liveStreamingDetails,snippet', id: ids.join(',') })).items : []);
     }
     const t0 = minutes(m);
-    const ok = vus.get(m.a).map(v => { const l = v.liveStreamingDetails, t = l && (l.scheduledStartTime || l.actualStartTime); if (!t || v.id == m.v || commence(m) && !l.actualStartTime && doutes.has(m)) return null; const p = paris(new Date(t)); return p.d == m.d && Math.abs(p.min - t0) <= 90 ? { id: v.id, vrai: commence(m) && !l.actualStartTime ? 1 : 0, e: Math.abs(p.min - t0) } : null; }).filter(Boolean).sort((x, y) => x.vrai - y.vrai || x.e - y.e);
+    const ok = vus.get(m.a).map(v => { const l = v.liveStreamingDetails, t = l && (l.scheduledStartTime || l.actualStartTime); if (!t || v.id == m.v || commence(m) && !l.actualStartTime && doutes.has(m)) return null; const p = paris(new Date(t)); return p.d == m.d && Math.abs(p.min - t0) <= marge(v.snippet?.title, m) && marge(v.snippet?.title, m) ? { id: v.id, vrai: commence(m) && !l.actualStartTime ? 1 : 0, e: Math.abs(p.min - t0) } : null; }).filter(Boolean).sort((x, y) => x.vrai - y.vrai || x.e - y.e);
     if (ok[0]) { m.v = ok[0].id; delete m.n; morts.delete(m); console.log('Direct trouvé', m.a, m.b, m.v); }
   } catch (e) { console.log('::warning::YouTube, ' + m.a + ' : ' + tait(e)); vus.set(m.a, []); }
   // r = 1 : la vidéo a été retirée ou passée en privé après le match (Tours le fait à chaque fois)
