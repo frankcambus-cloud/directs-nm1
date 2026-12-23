@@ -17,3 +17,5 @@ Si la lecture échoue, l'appli garde les dernières données connues et un ticke
 ## Droits
 
 © 2026 Frank Cambus. Tous droits réservés, voir `LICENSE`. Projet personnel, sans lien officiel avec la FFBB.
+
+Tests du robot : `node --test tests/audit.test.mjs` (fausse FFBB et faux YouTube, aucun accès au réseau).
