@@ -59,7 +59,7 @@ input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 16px;min
 .et{background:none;color:inherit;padding:0;width:46px;height:46px;min-height:46px;display:grid;place-items:center;border-radius:50%;flex:none}.et:hover{background:rgb(127 127 127/.25);filter:none}.et svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.et[aria-pressed=true] svg{fill:currentColor}
 .clw{position:relative;border-radius:14px}.clw .cl{height:100%}.clw .et{position:absolute;right:4px;top:4px}.nomf{display:flex;align-items:center;gap:10px}.nomf .et svg{width:34px;height:34px}.nomf .et{width:52px;height:52px}
 /* outils sous la vidéo et filtres */
-button svg{width:21px;height:21px;flex:none}.ib{width:46px;padding:0;display:inline-grid;place-items:center}.nu{background:none}.nu:hover{background:light-dark(#eceef6,#2a3149);filter:none}.dit{width:auto;padding:10px 14px}#chain,#scores{display:inline-flex;align-items:center;gap:9px}#chain[hidden]{display:none}.bar #info{flex:1 1 auto}.outils{flex-wrap:nowrap;align-items:center}
+button svg{width:21px;height:21px;flex:none}.ib{width:46px;padding:0;display:inline-grid;place-items:center}.nu{background:none}.nu:hover{background:light-dark(#eceef6,#2a3149);filter:none}#chain,#scores{display:inline-flex;align-items:center;gap:9px}#chain[hidden]{display:none}.bar #info{flex:1 1 auto}.outils{flex-wrap:nowrap;align-items:center;position:relative}#part{position:absolute;right:0;top:calc(100% + 8px);z-index:5;min-width:190px;padding:6px;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px light-dark(#dcdfea,#39415c),0 12px 30px rgb(0 0 0/.22)}#part :is(a,button){display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;padding:8px 14px;border-radius:10px;background:none;color:inherit;font-weight:600;text-decoration:none}#part :is(a,button):hover{background:light-dark(#eceef6,#2a3149);filter:none}
 @media(max-width:680px){#scores{padding:4px 13px 4px 11px;gap:7px;font-size:14px;line-height:1.1;text-align:left}#scores span span{display:block}#filters{width:100%;justify-content:space-between;flex-wrap:nowrap;gap:6px}#filters .seg button{padding-inline:12px}.bar{gap:4px 8px}.bar #info{flex:1 1 130px}.outils{width:100%;gap:6px}.outils #share{margin-left:auto}#chain{padding-inline:10px}}
 @media(max-width:345px){#filters{flex-wrap:wrap}}
 /* multiplex */
@@ -105,7 +105,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 <a id="multi" href="#multiplex" hidden></a>
 <div class="tv"><section aria-label="Match choisi">
 <div id="duel" hidden></div><div class="screen" id="screen"></div>
-<div class="bar"><p id="info" aria-live="polite"></p><button id="chain" class="hot2 nu" aria-pressed="false" hidden></button><div class="row outils"><div class="seg"><button id="prev" class="ib" aria-label="Match précédent" title="Match précédent"></button><button id="next" class="ib" aria-label="Match suivant" title="Match suivant"></button></div><span id="ls"></span><button id="share" class="ib nu" aria-label="Partager ce match" title="Partager ce match" hidden></button><button id="addb" class="ib nu" aria-label="Ajouter un lien vidéo" title="Ajouter un lien vidéo" aria-expanded="false" aria-controls="add"></button></div></div>
+<div class="bar"><p id="info" aria-live="polite"></p><button id="chain" class="hot2 nu" aria-pressed="false" hidden></button><div class="row outils"><div class="seg"><button id="prev" class="ib" aria-label="Match précédent" title="Match précédent"></button><button id="next" class="ib" aria-label="Match suivant" title="Match suivant"></button></div><span id="ls"></span><button id="share" class="ib nu" aria-label="Partager ce match" title="Partager ce match" hidden></button><button id="addb" class="ib nu" aria-label="Ajouter un lien vidéo" title="Ajouter un lien vidéo" aria-expanded="false" aria-controls="add"></button><div id="part" hidden></div></div></div>
 <form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
 </section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
 </div></div></div>
@@ -326,7 +326,7 @@ addEventListener('message',e=>{
  let d;try{d=JSON.parse(e.data)}catch{return}
  if((d.event=='onStateChange'?d.info:d.info?.playerState)===0){fini=f;avance()}
 });
-function screen(auto){shownv='';
+function screen(auto){$('part').hidden=true;shownv='';
  const s=$('screen'),m=cur;playing=!!m&&!$('v-matchs').hidden&&inapp(m);s.classList.toggle('play',playing);$('duel').hidden=!playing;
  if(!m){$('duel').hidden=true;s.innerHTML='<div class="none"><p class="vs">Pas de match dans cette poule ce soir-là</p></div>';$('info').textContent='';$('add').hidden=$('addb').hidden=true;stats();return}
  $('addb').hidden=false;$('add').hidden=true;$('addb').setAttribute('aria-expanded',false);
@@ -441,12 +441,18 @@ function favbar(){const n=M.find(m=>mf(m)&&st(m)<2),b=$('fav');
  if(!fav){b.hidden=false;b.className='inv';b.style='';b.innerHTML='<span><b>Quel est ton club ?</b>Choisis-le pour voir son prochain match ici</span><u>Choisir</u>';b.onclick=()=>location.hash='clubs';return}
  b.hidden=!n;if(!n)return;const h=n.a==fav;b.className='half';b.style=hue(K[fav].split(' ')[0]);b.innerHTML=`${bd(fav)}<span><b>${C[fav][0]} ${h?'reçoit':'va chez'} ${C[h?n.b:n.a][0]}</b>${st(n)==1?'En cours':n.d==today?'Ce soir à '+n.h.replace(':','h'):'Prochain match : '+fd(n.d,{weekday:'long',day:'numeric',month:'long'})+' à '+n.h.replace(':','h')}</span><u>Voir</u>`;b.onclick=()=>show(n)}
 function show(m){day=m.d;if(pool!='T'&&pool!=m.p)$('fT').click();playing=false;cur=m;track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);location.hash=='#matchs'?route():location.hash='matchs'}
+// téléphone et tablette : menu de partage de l'appareil ; ordinateur : petit menu maison
+const ferme=()=>{$('part').hidden=true;$('share').setAttribute('aria-expanded',false)};
 $('share').onclick=async()=>{
- const m=cur,b=$('share'),url=new URL('m/'+slug(m)+'.html',location.origin+location.pathname).href,text=C[m.a][0]+' - '+C[m.b][0]+', '+fd(m.d,{weekday:'long',day:'numeric',month:'long'})+' à '+hr(m)+', en vidéo sur Hoop Side';
+ const m=cur,p=$('part');if(!p.hidden)return ferme();
+ const url=new URL('m/'+slug(m)+'.html',location.origin+location.pathname).href,text=C[m.a][0]+' - '+C[m.b][0]+', '+fd(m.d,{weekday:'long',day:'numeric',month:'long'})+' à '+hr(m)+', en vidéo sur Hoop Side',e=encodeURIComponent;
  track('partage','Match partagé');
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'Hoop Side',text,url});return}catch(x){if(x.name=='AbortError')return}
- let ok=true;try{await navigator.clipboard.writeText(text+' : '+url)}catch{ok=false}
- b.classList.add('dit');b.textContent=ok?'Lien copié':'Copie impossible ici';setTimeout(()=>{b.classList.remove('dit');b.innerHTML=ico(IC.share)},2500)};
+ p.innerHTML=[['WhatsApp','https://wa.me/?text='+e(text+' : '+url)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(url)],['X','https://twitter.com/intent/tweet?text='+e(text)+'&url='+e(url)],['E-mail','mailto:?subject='+e(C[m.a][0]+' - '+C[m.b][0]+' sur Hoop Side')+'&body='+e(text+' : '+url)]].map(([n,h])=>`<a ${h.startsWith('https')?'target="_blank" rel="noopener"':''} href="${h}">${n}</a>`).join('')+'<button id="copie">Copier le lien</button>';
+ p.hidden=false;$('share').setAttribute('aria-expanded',true);p.scrollIntoView({block:'nearest'});p.firstChild.focus({preventScroll:true});
+ $('copie').onclick=async v=>{v.stopPropagation();let ok=true;try{await navigator.clipboard.writeText(text+' : '+url)}catch{ok=false}$('copie').textContent=ok?'Lien copié':'Copie impossible ici';setTimeout(ferme,1200)}};
+addEventListener('click',e=>{if(!$('part').hidden&&!e.target.closest('#share')&&(!e.target.closest('#part')||e.target.closest('a')))ferme()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('part').hidden){ferme();$('share').focus()}});
 // logo : retour à l'accueil, sur la soirée du jour ou la prochaine
 $('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();on=false;day=D.find(d=>d>=today)||D.at(-1);$('fT').click();location.hash=='#matchs'?route():location.hash='matchs';scrollTo(0,0)};
 $('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
