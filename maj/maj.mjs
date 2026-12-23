@@ -40,6 +40,7 @@ if (KEY) {
     for (let i = 0; i < ids.length; i += 50) for (const v of (await api('videos', { part: 'status,liveStreamingDetails,snippet', id: ids.slice(i, i + 50).join(','), maxResults: 50 })).items) la.set(v.id, v);
     // simple signalement : direct dont le jour ou le titre ne colle pas avec le match
     for (const m of matchs) { const v = la.get(m.v), t = v?.liveStreamingDetails?.actualStartTime; if (t && (paris(new Date(t)).d != m.d || !marge(v.snippet?.title, m))) console.log('Lien à vérifier', m.d, m.a, m.b, m.v, '|', v.snippet?.title, '|', t); }
+    console.log(`Contrôle : ${matchs.filter(m => m.v).length} liens, ${matchs.filter(m => la.get(m.v)?.liveStreamingDetails?.actualStartTime).length} directs comparés à la date et au titre, ${matchs.filter(m => la.has(m.v) && !la.get(m.v).liveStreamingDetails).length} vidéos sans horaire de direct.`);
     const jamais = v => v?.liveStreamingDetails && !v.liveStreamingDetails.actualStartTime;
     const avec = matchs.filter(m => m.v), absents = avec.filter(m => !la.has(m.v));
     if (absents.length > Math.max(5, avec.length / 3)) console.log('::warning::YouTube, trop de vidéos absentes, contrôle ignoré');
