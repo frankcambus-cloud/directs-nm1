@@ -34,6 +34,11 @@ export function verifier(neuf, vieux) {
   const joues = d => d?.matchs?.filter(m => m.s).length || 0, e = [];
   if (neuf.matchs.length < 100) e.push(`seulement ${neuf.matchs.length} matchs lus`);
   if (vieux?.saison == neuf.saison && joues(neuf) < joues(vieux) - 3) e.push(`${joues(neuf)} scores au lieu de ${joues(vieux)}`);
+  // un match reporté garde sa journée et ses équipes : seule une vraie disparition compte
+  if (vieux?.saison == neuf.saison) {
+    const cle = m => m.j + m.p + m.a + m.b, la = new Set(neuf.matchs.map(cle)), perdus = vieux.matchs.filter(m => !la.has(cle(m)));
+    if (perdus.length > 3) e.push(`${perdus.length} matchs ont disparu du calendrier`);
+  }
   for (const p of ['A', 'B']) if ((neuf.classement[p]?.length || 0) < 8) e.push(`classement ${p} incomplet`);
   return e;
 }

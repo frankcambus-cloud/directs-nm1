@@ -265,13 +265,15 @@ const duo=m=>{const[a,a2]=K[m.a].split(' '),[b,b2]=K[m.b].split(' '),y=rgb(b),ne
 const bd=c=>`<span class="bd" aria-hidden="true">${LOGOS[c]?`<img src="${LOGOS[c]}" alt="">`:c}</span>`;
 const $=i=>document.getElementById(i);
 let mine={};try{mine=JSON.parse(localStorage.nm1liens||'{}')||{}}catch{}
+// direct programmé mais jamais démarré, selon YouTube (sauf si on a ajouté son propre lien)
+const perdu=m=>!!m.q&&!mine[m.k]&&st(m)>0;
 const vid=m=>/^[\w-]{11}$/.test(mine[m.k]||'')?mine[m.k]:m.v;
-const inapp=m=>EMBED&&vid(m)&&!(m.full?m.n&&!mine[m.k]:m.v=='5q66w4dd4Hk'); // certains clubs bloquent l'affichage hors de YouTube
+const inapp=m=>EMBED&&vid(m)&&!(perdu(m)&&st(m)==2)&&!(m.full?m.n&&!mine[m.k]:m.v=='5q66w4dd4Hk'); // certains clubs bloquent l'affichage hors de YouTube
 const search=q=>Y+'results?search_query='+encodeURIComponent(q);
 const chan=c=>!C[c][1]?search('NM1 basket '+C[c][0]+' live'):C[c][1].startsWith('http')?C[c][1]:Y+C[c][1];
-const href=m=>vid(m)?Y+'watch?v='+vid(m):chan(m.a);
-const st=m=>{const n=Date.now();return n<m.t?0:!m.s&&n<m.t+81e5?1:2};
-const label=m=>vid(m)?['Voir le direct','Regarder le direct','Revoir le match'][st(m)]:m.a=='SAL'?'Ouvrir la playlist':C[m.a][1]?'Ouvrir la chaîne':'Chercher sur YouTube';
+const href=m=>vid(m)&&!(perdu(m)&&st(m)==2)?Y+'watch?v='+vid(m):chan(m.a);
+const st=m=>{const n=Date.now();return n<m.t?0:!m.s&&n<m.t+108e5?1:2};
+const label=m=>vid(m)&&!(perdu(m)&&st(m)==2)?['Voir le direct','Regarder le direct','Revoir le match'][st(m)]:m.a=='SAL'?'Ouvrir la playlist':C[m.a][1]?'Ouvrir la chaîne':'Chercher sur YouTube';
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let D=[...new Set(M.map(m=>m.d))];
 const fd=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',...o});
@@ -324,7 +326,7 @@ function screen(auto){shownv='';
 }
 let on=false,shown='';
 function stats(){
- const m=cur;$('share').hidden=!EMBED||!m;$('addb').hidden=!m||!!m.v&&!mine[m.k];if($('addb').hidden){$('add').hidden=true;$('addb').setAttribute('aria-expanded',false)}const p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
+ const m=cur;$('share').hidden=!EMBED||!m;$('addb').hidden=!m||!!m.v&&!mine[m.k]&&!perdu(m);if($('addb').hidden){$('add').hidden=true;$('addb').setAttribute('aria-expanded',false)}const p=$('stats'),sp=m&&!sc&&st(m)==2?' (score visible)':'';
  $('ls').innerHTML=!m?'':EMBED?`<button id="lsb" class="hot" aria-pressed="${on}">Live stat${sp}</button>`:`<a class="btn hot" target="_blank" rel="noopener" href="${live(m)}">Live stat FFBB${sp}</a>`;
  if($('lsb'))$('lsb').onclick=()=>{on=!on;if(on&&cur)track('livestat','Live stat ouvert');stats();$('lsb').focus()};
  const o=EMBED&&on&&m;p.hidden=!o;document.querySelector('.tv').classList.toggle('on',!!o);
@@ -403,8 +405,8 @@ let vus=[];
 function list(){
  const l=vus=L();
  const tm=(m,c,k)=>{const q=sc&&m.s?m.s.split('-').map(Number):0;return`<span class="tm ${q&&q[k]<q[1-k]?'lo':''}">${bd(c)}${C[c][0]}${q?`<i>${q[k]}</i>`:''}</span>`};
- $('list').innerHTML=l.map((m,i)=>`<li><button class="${mf(m)?'f':''}" data-i="${i}" aria-current="${m==cur}"><span class="meta"><span>${hr(m)}</span>${st(m)==1?'<span class="live">En cours</span>':`<span>${vid(m)?(st(m)==2?'Replay':'Direct prêt'):m.r?'Vidéo retirée':st(m)==2?'Pas de replay':'Pas encore de lien'}</span>`}</span>${tm(m,m.a,0)}${tm(m,m.b,1)}</button></li>`).join('');
- const n=l.filter(vid).length;
+ $('list').innerHTML=l.map((m,i)=>`<li><button class="${mf(m)?'f':''}" data-i="${i}" aria-current="${m==cur}"><span class="meta"><span>${hr(m)}</span>${st(m)==1&&!perdu(m)?'<span class="live">En cours</span>':`<span>${perdu(m)?(st(m)==1?'Direct pas encore lancé':'Pas de replay'):vid(m)?(st(m)==2?(m.s?'Replay':'Vidéo, score en attente'):'Direct prêt'):m.r?'Vidéo retirée':st(m)==2?'Pas de replay':'Pas encore de lien'}</span>`}</span>${tm(m,m.a,0)}${tm(m,m.b,1)}</button></li>`).join('');
+ const n=l.filter(m=>vid(m)&&!perdu(m)).length;
  const w=fd(day,{weekday:'long',day:'numeric',month:'long'});$('sum').innerHTML=`<h2>${day==today?'Ce soir':w[0].toUpperCase()+w.slice(1)}</h2><p class="soft">Nationale 1 masculine. ${l.length} match${l.length>1?'s':''}, ${n?n+(day<today?' replay':day==today?' vidéo':' direct')+(n>1?'s':'')+(day>today?n>1?' prêts':' prêt':''):day<today?'aucun replay':'aucun direct annoncé pour l\'instant'}${!sc&&l.some(m=>m.s)?', scores masqués':''}</p>`;
  const fc=mxl();$('multi').hidden=fc.length<2;$('navfc').hidden=!(EMBED&&soirfc());
  if(fc.length>1)$('multi').innerHTML=`<span class="mini" aria-hidden="true">${fc.slice(0,4).map(m=>{const[x,y]=duo(m);return`<i><b class="half" style="${x}"></b><b class="half" style="${y}"></b></i>`}).join('')}</span><span><b>Full Court : ${tel.matches?'4 matchs à la fois':'jusqu\'à 4 matchs en même temps'}</b><span class="dsc">${fc.length} matchs en vidéo ${day==today?'ce soir':'ce soir-là'}. </span></span><span class="btn hot">Ouvrir</span>`;
@@ -442,7 +444,7 @@ async function sync(){
   const q=await fetch('data.json',{cache:'no-cache'});if(!q.ok)return;const j=await q.json();
   if(j.maj==tag||!(j.matchs?.length>=100)||!j.matchs.every(m=>C[m.a]&&C[m.b]&&/^\d{4}-\d\d-\d\d$/.test(m.d)&&/^\d\d:\d\d$/.test(m.h)))return;
   const first=!tag;tag=j.maj;
-  M=j.matchs.map(m=>({d:m.d,h:m.h,j:String(+m.j||''),p:/^[A-Z]$/.test(m.p)?m.p:'',a:m.a,b:m.b,s:/^\d+-\d+$/.test(m.s)?m.s:'',v:/^[\w-]{11}$/.test(m.v)?m.v:'',x:/^\d+$/.test(m.x)?m.x:'',n:m.n,r:m.r,full:1,k:m.d+m.a+m.b}));M.forEach(m=>m.t=kick(m));
+  M=j.matchs.map(m=>({d:m.d,h:m.h,j:String(+m.j||''),p:/^[A-Z]$/.test(m.p)?m.p:'',a:m.a,b:m.b,s:/^\d+-\d+$/.test(m.s)?m.s:'',v:/^[\w-]{11}$/.test(m.v)?m.v:'',x:/^\d+$/.test(m.x)?m.x:'',n:m.n,r:m.r,q:m.q,full:1,k:m.d+m.a+m.b}));M.forEach(m=>m.t=kick(m));
   D=[...new Set(M.map(m=>m.d))];
   for(const c in R)delete R[c];
   for(const p of['A','B'])T[p]=(j.classement?.[p]||[]).filter(l=>C[l[0]]).map((l,i)=>{const[c,...n]=l,[pt,mj,v,d,df]=n.map(Number);return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});

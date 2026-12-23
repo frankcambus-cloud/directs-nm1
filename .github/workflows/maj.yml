@@ -48,6 +48,7 @@ jobs:
         env:
           FFBB_URL: ${{ inputs.essai && 'https://nm1.ffbb.com/essai-de-panne/' || '' }}
           YT_KEY: ${{ secrets.YT_KEY }}
+          AUDIT: ${{ github.event_name != 'schedule' && '1' || '' }}
       - id: c
         name: Enregistrer si quelque chose a change
         run: |
