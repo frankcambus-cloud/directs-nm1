@@ -23,7 +23,7 @@ h1{font-size:34px}h1 a{display:flex;align-items:center;gap:12px;min-height:44px;
 nav{display:flex;gap:6px}nav a{font-weight:600;font-size:17px;color:#fff;text-decoration:none;padding:11px 18px;border-radius:22px;display:flex;align-items:center;gap:8px}nav svg{width:20px;height:20px}nav a[aria-current]{background:#fff;color:#0b2a55}
 .stage{background:var(--court);color:#fff;padding-block:4px 22px}
 #fav{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;text-align:left;border-radius:14px;padding:12px 18px 12px 12px;margin-bottom:18px;font-weight:500}#fav .bd{width:56px;height:56px}#fav b{display:block;font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif}#fav u{text-decoration:none;font-weight:600}#fav.inv{grid-template-columns:minmax(0,1fr) auto;background:var(--deep);color:#fff;padding:12px 18px}#fav.inv u{background:var(--ball);color:#1c1008;border-radius:22px;padding:9px 18px}
-#days{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
+.frise{display:flex;align-items:center;gap:8px}.dfl{display:none;flex:none;width:44px;height:92px;padding:0;border-radius:14px;background:var(--deep);color:#fff;place-items:center}.dfl svg{width:26px;height:26px}.dfl:disabled{opacity:.35;cursor:default;filter:none}@media(hover:hover) and (pointer:fine){.frise.plus .dfl{display:grid}}#days{flex:1 1 0;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
 #days button{flex:none;flex-direction:column;gap:2px;width:78px;height:92px;border-radius:14px;padding:8px 4px;background:var(--deep);color:#fff;font-weight:500;font-size:14px}#days .big{font-size:32px}#days button[aria-pressed=true]{background:var(--ball);color:#1c1008}
 .main{padding-block:24px 40px}
 .top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
@@ -102,7 +102,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card
 </head><body><main>
 <div class="band top0"><header class="in"><h1><a id="home" href="#matchs" aria-label="Hoop Side, retour à l'accueil"><svg viewBox="58 76 392 360" aria-hidden="true"><clipPath id="hb"><circle cx="236" cy="256" r="170"/></clipPath><circle cx="236" cy="256" r="170" fill="#f58a3c"/><g clip-path="url(#hb)" fill="none" stroke="#0b2a55" stroke-width="18"><path d="M0 256H236"/><path d="M236 0V512"/><circle cx="32" cy="256" r="125.375"/></g><path d="M262 168L414 256L262 344Z" fill="#0b2a55" stroke="#0b2a55" stroke-width="64" stroke-linejoin="round"/><path d="M262 168L414 256L262 344Z" fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round"/></svg><span class="hs" aria-hidden="true">Hoop<b>SIDE</b></span></a></h1><nav aria-label="Rubriques"><a href="#matchs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M10 8.2v4.6l4-2.3z"/></svg>Matchs</a><a href="#multiplex" id="navfc" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Full Court</a><a href="#classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V13H9V20M9 20V5H15V20M15 20V10H20V20M2 20H22"/></svg>Classement</a><a href="#clubs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L20 6V12Q20 18 12 21Q4 18 4 12V6Z"/></svg>Clubs</a></nav></header></div>
 <div id="v-matchs">
-<div class="band stage"><div class="in"><button id="fav"></button><div id="days" aria-label="Choisir une soirée"></div></div></div>
+<div class="band stage"><div class="in"><button id="fav"></button><div class="frise"><button id="dg" class="dfl" aria-label="Dates précédentes" title="Dates précédentes"></button><div id="days" role="group" aria-label="Choisir une soirée"></div><button id="dd" class="dfl" aria-label="Dates suivantes" title="Dates suivantes"></button></div></div></div>
 <div class="band main" style="padding-bottom:0"><div class="in">
 <div class="top"><div id="sum"></div>
 <div class="row" id="filters"><div class="seg"><button id="fT" aria-pressed="true">Tout</button><button id="fA" aria-pressed="false">Poule A</button><button id="fB" aria-pressed="false">Poule B</button></div><button id="scores"></button></div></div>
@@ -439,6 +439,12 @@ function days(){$('days').innerHTML=D.map(d=>{return`<button data-d="${d}" aria-
 function reset(){playing=false;chn=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find(m=>st(m)==1)||l[0];if(cur&&!sc&&st(cur)==2)on=false;list();screen()}
 function pick(m,auto){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(m)track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);if(!inapp(m))playing=false;list();screen(auto)}
 function zap(n){const l=chn?L().filter(m=>inapp(m)&&st(m)==2):L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
+// ordinateur : flèches pour faire défiler les dates (au doigt, on glisse)
+$('dg').innerHTML=ico(IC.prev);$('dd').innerHTML=ico(IC.next);
+const bouts=()=>{const d=$('days'),x=d.scrollWidth-d.clientWidth;if(!d.clientWidth)return;d.parentNode.classList.toggle('plus',x>4);$('dg').disabled=d.scrollLeft<3;$('dd').disabled=d.scrollLeft>x-3};
+const glisse=s=>{const d=$('days');d.scrollBy({left:s*Math.max(86,Math.floor(d.clientWidth*.85/86)*86),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('dg').onclick=()=>glisse(-1);$('dd').onclick=()=>glisse(1);
+$('days').addEventListener('scroll',bouts,{passive:true});const rod=new ResizeObserver(bouts);rod.observe($('days'));
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=vus[b.dataset.i];pick(m);$('list').querySelector(`[data-i="${vus.indexOf(m)}"]`)?.focus({preventScroll:true})}};
 for(const p of 'TAB')$('f'+p).onclick=()=>{pool=p;for(const q of 'TAB')$('f'+q).setAttribute('aria-pressed',q==p);reset()};
@@ -466,7 +472,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('part').hidden){ferme();$(
 $('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();on=false;day=D.find(d=>d>=today)||D.at(-1);$('fT').click();location.hash=='#matchs'?route():location.hash='matchs';scrollTo(0,0)};
 $('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
 $('chain').onclick=()=>{chn=!chn;if(chn){track('enchainer','Enchaîner la soirée');if(!(inapp(cur)&&st(cur)==2)){const n=suite()||vus.find(m=>inapp(m)&&st(m)==2);if(n){pick(n);return}}}dit()};
-addEventListener('keydown',e=>{if(e.target.closest?.('input,#days')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
+addEventListener('keydown',e=>{if(e.target.closest?.('input,.frise')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
 $('add').onsubmit=e=>{e.preventDefault();const x=$('url').value.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})(?![\w-])/);if(!x){$('msg').textContent='Ce lien ne ressemble pas à une vidéo YouTube.';return}mine[cur.k]=x[1];let ok=true;try{localStorage.nm1liens=JSON.stringify(mine)}catch{ok=false}list();screen();$('add').hidden=false;$('addb').setAttribute('aria-expanded',true);$('msg').textContent=ok?'Lien enregistré.':'Lien pris en compte, mais ce navigateur ne le gardera pas.'};
 standings();// données tenues à jour par le programme (site/data.json) ; sans elles, celles ci-dessus restent
 let tag='';
