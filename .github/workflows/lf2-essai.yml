@@ -15,6 +15,7 @@ jobs:
           node-version: 22
       - name: Logos
         run: |
+          mkdir -p site/lf2/logos
           for x in 449:ROC 2657:SAH 2660:MDV 2662:NIC 13655:RMS 13656:PFF 13657:MTB 13660:AUL 14708:VOI 14717:MON 14901:FEY 15455:RBH 15707:GEI 15708:TRI; do
             [ -f site/lf2/logos/${x#*:}.svg ] || curl -sfL -o site/lf2/logos/${x#*:}.svg https://www.proballers.com/media/team/${x%:*}.svg || echo "::warning::logo $x"
           done; ls -la site/lf2/logos
