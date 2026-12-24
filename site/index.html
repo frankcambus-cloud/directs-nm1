@@ -370,7 +370,7 @@ function club(c){
  $('v-clubs').innerHTML=`<a class="btn" href="#clubs">Tous les clubs</a>${banniere(c,o,past,next)}${l.length?`<div class="two">${(etroit.matches?[1,0]:[0,1]).map(i=>[`<div><div class="hd der"><h2>Derniers matchs</h2>${past.length?'<button id="scores2"></button>':''}</div><ul class="ms">${past.map(row).join('')}</ul></div>`,`<div><div class="hd der"><h2>Prochains matchs</h2></div><ul class="ms">${next.map(row).join('')}</ul></div>`][i]).join('')}</div>`:'<p>Ses matchs ne figurent pas dans le calendrier de la fédération.</p>'}`;
  scl();
 }
-$('v-clubs').onclick=e=>{if(e.target.closest('#scores2,button.forme'))return flip();const f=e.target.closest('[data-fav]');if(f){const c=f.dataset.fav;fav=fav==c?'':c;mem('nm1favori',fav);for(const b of $('v-clubs').querySelectorAll('[data-fav]'))b.outerHTML=etoile(b.dataset.fav);$('v-clubs').querySelector(`[data-fav="${c}"]`)?.focus({preventScroll:true});standings();return}const b=e.target.closest('[data-k]');if(!b)return;show(M.find(x=>x.k==b.dataset.k))};
+$('v-clubs').onclick=e=>{if(e.target.closest('#scores2,button.forme'))return flip();const f=e.target.closest('[data-fav]');if(f){const c=f.dataset.fav;const neuf=!fav&&(choix||location.hash=='#clubs');fav=fav==c?'':c;mem('nm1favori',fav);if(neuf&&fav)retour();for(const b of $('v-clubs').querySelectorAll('[data-fav]'))b.outerHTML=etoile(b.dataset.fav);$('v-clubs').querySelector(`[data-fav="${c}"]`)?.focus({preventScroll:true});standings();return}const b=e.target.closest('[data-k]');if(!b)return;show(M.find(x=>x.k==b.dataset.k))};
 // lien partagé : #match-tou-ang ouvre l'appli sur cette affiche
 let want='';
 const slug=m=>(m.a+'-'+m.b).toLowerCase();
@@ -420,7 +420,7 @@ function route(e){
  if(!quiet&&v!='matchs')track(v,{clubs:'Rubrique Clubs',classement:'Rubrique Classement',multiplex:'Full Court (multiplex)'}[v]);
  if(v=='classement')standings();
  if(v=='multiplex')mux();else if(mxd){$('mxg').replaceChildren();mxd=''}
- if(v=='matchs'){favbar();days();list();if(!playing||shownv!=cur?.k)screen();else stats()}else if(playing)screen()
+ if(v!='clubs')choix=false;if(v=='matchs'){favbar();days();list();if(!playing||shownv!=cur?.k)screen();else stats()}else if(playing)screen()
  if(h&&!quiet)scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -452,8 +452,11 @@ const scl=()=>{for(const b of document.querySelectorAll('#scores,#scores2')){b.i
 const flip=()=>{sc=!sc;mem('nm1scores',sc?'1':'0');list();stats();const h=location.hash.slice(6).toUpperCase();if(!$('v-clubs').hidden&&C[h]){club(h);$('scores2')?.focus({preventScroll:true})}scl()};
 $('scores').onclick=flip;scl();
 $('addb').onclick=()=>{const o=$('add').hidden;$('add').hidden=!o;$('addb').setAttribute('aria-expanded',o);if(o)$('url').focus()};
+// premier choix du club : l'étoile s'allume un instant, puis retour à l'accueil où le bandeau montre son prochain match
+let choix=false,rt;
+const retour=()=>{choix=false;clearTimeout(rt);rt=setTimeout(()=>{if($('v-clubs').hidden||!fav)return;if(!playing)reset();location.hash='matchs';setTimeout(()=>{if(!$('fav').hidden)$('fav').focus({preventScroll:true})},60)},700)};
 function favbar(){const n=M.find(m=>mf(m)&&st(m)<2),b=$('fav');
- if(!fav){b.hidden=false;b.className='inv';b.style='';b.innerHTML='<span><b>Quel est ton club ?</b>Choisis-le pour voir son prochain match ici</span><u>Choisir</u>';b.onclick=()=>location.hash='clubs';return}
+ if(!fav){b.hidden=false;b.className='inv';b.style='';b.innerHTML='<span><b>Quel est ton club ?</b>Choisis-le pour voir son prochain match ici</span><u>Choisir</u>';b.onclick=()=>{choix=true;location.hash='clubs'};return}
  b.hidden=!n;if(!n)return;const h=n.a==fav;b.className='half';b.style=hue(K[fav].split(' ')[0]);b.innerHTML=`${bd(fav)}<span><b>${C[fav][0]} ${h?'reçoit':'va chez'} ${C[h?n.b:n.a][0]}</b>${st(n)==1?'En cours':n.d==today?'Ce soir à '+n.h.replace(':','h'):'Prochain match : '+fd(n.d,{weekday:'long',day:'numeric',month:'long'})+' à '+n.h.replace(':','h')}</span><u>Voir</u>`;b.onclick=()=>show(n)}
 function show(m){day=m.d;if(pool!='T'&&pool!=m.p)$('fT').click();playing=false;cur=m;track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);location.hash=='#matchs'?route():location.hash='matchs'}
 // téléphone et tablette : menu de partage de l'appareil ; ordinateur : petit menu maison
