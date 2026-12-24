@@ -1,0 +1,29 @@
+name: LF2 essai
+on:
+  push:
+    branches: [lf2]
+permissions:
+  contents: write
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Logos
+        run: |
+          for x in 449:ROC 2657:SAH 2660:MDV 2662:NIC 13655:RMS 13656:PFF 13657:MTB 13660:AUL 14708:VOI 14717:MON 14901:FEY 15455:RBH 15707:GEI 15708:TRI; do
+            [ -f site/lf2/logos/${x#*:}.svg ] || curl -sfL -o site/lf2/logos/${x#*:}.svg https://www.proballers.com/media/team/${x%:*}.svg || echo "::warning::logo $x"
+          done; ls -la site/lf2/logos
+      - name: Lire
+        run: node lf2/maj.mjs
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+          TOUT: '1'
+          AUDIT: '1'
+      - run: |
+          git config user.name "maj-lf2"; git config user.email "maj-lf2@users.noreply.github.com"
+          git add site/lf2; git diff --cached --quiet || { git commit -qm "LF2 : donnees et logos"; git push -q; }
