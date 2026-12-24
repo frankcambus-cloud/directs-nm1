@@ -14,6 +14,10 @@ Facultatif : une clé YouTube Data API dans Settings, Secrets and variables, Act
 
 Si la lecture échoue, l'appli garde les dernières données connues et un ticket (onglet Issues) est ouvert, puis fermé tout seul au retour à la normale.
 
+## LF2 (bêta, non reliée au site)
+
+`site/lf2/` : l'appli, `lf2/` : son robot, `.github/workflows/lf2.yml` : sa mise à jour. `lf2/interface.py` fabrique l'interface à partir de celle de la NM1. Les deux championnats ne partagent aucune donnée.
+
 ## Droits
 
 © 2026 Frank Cambus. Tous droits réservés, voir `LICENSE`. Projet personnel, sans lien officiel avec la FFBB.

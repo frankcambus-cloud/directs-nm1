@@ -1,0 +1,397 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../ballon-192.png"><link rel="apple-touch-icon" href="../ballon-192.png"><meta name="theme-color" content="#0b2a55"><meta property="og:type" content="website"><meta property="og:title" content="Hoop Side LF2, version bêta"><meta property="og:description" content="Les matchs de Ligue Féminine 2 en vidéo, au même endroit."><meta property="og:url" content="https://side.hoopdiary.net/lf2/"><meta property="og:image" content="https://side.hoopdiary.net/partage.png"><meta name="twitter:card" content="summary_large_image"><style>body{margin:0}[hidden]{display:none!important}</style><title>Hoop Side LF2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Damion&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--card:light-dark(#fff,#1a1f31);--ink:light-dark(#12172b,#f4f5fb);--soft:light-dark(#50576f,#adb4cb);--line:light-dark(#dcdfe9,#30374f);--court:light-dark(#0b2a55,#0c2a52);--deep:light-dark(#17407a,#173c70);--ball:#f58a3c;--pick:light-dark(#fdeadb,#3a2a22);--live:#d0112b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+h1,h2,.vs,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.02;margin:0}
+h2{font-size:34px}p{margin:0}.soft{color:var(--soft)}
+button,.btn{font:600 16px/1.2 Barlow,sans-serif;min-height:44px;padding:10px 16px;border-radius:22px;border:0;background:light-dark(#eceef6,#2a3149);color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.hot2[aria-pressed=true]{background:var(--ball);color:#1c1008}.hot{background:var(--ball);color:#1c1008}.hot[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* bandeau */
+.top0{background:var(--court);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;min-height:76px}
+h1{font-size:34px}h1 a{display:flex;align-items:center;gap:12px;min-height:44px;color:inherit;text-decoration:none;border-radius:8px}h1 svg{width:42px;height:42px;flex:none}
+nav{display:flex;gap:6px}nav a{font-weight:600;font-size:17px;color:#fff;text-decoration:none;padding:11px 18px;border-radius:22px;display:flex;align-items:center;gap:8px}nav svg{width:20px;height:20px}nav a[aria-current]{background:#fff;color:#0b2a55}
+.stage{background:var(--court);color:#fff;padding-block:4px 22px}
+#fav{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;text-align:left;border-radius:14px;padding:12px 18px 12px 12px;margin-bottom:18px;font-weight:500}#fav .bd{width:56px;height:56px}#fav b{display:block;font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif}#fav u{text-decoration:none;font-weight:600}#fav.inv{grid-template-columns:minmax(0,1fr) auto;background:var(--deep);color:#fff;padding:12px 18px}#fav.inv u{background:var(--ball);color:#1c1008;border-radius:22px;padding:9px 18px}
+.frise{display:flex;align-items:center;gap:8px}.dfl{display:none;flex:none;width:44px;height:92px;padding:0;border-radius:14px;background:var(--deep);color:#fff;place-items:center}.dfl svg{width:26px;height:26px}.dfl:disabled{opacity:.35;cursor:default;filter:none}@media(hover:hover) and (pointer:fine){.frise.plus .dfl{display:grid}}#days{flex:1 1 0;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
+#days button{flex:none;flex-direction:column;gap:2px;width:78px;height:92px;border-radius:14px;padding:8px 4px;background:var(--deep);color:#fff;font-weight:500;font-size:14px}#days .big{font-size:32px}#days button[aria-pressed=true]{background:var(--ball);color:#1c1008}
+.main{padding-block:24px 40px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.seg{display:flex;background:light-dark(#eceef6,#2a3149);border-radius:22px}.seg button{background:none}.seg button[aria-pressed=true]{background:var(--court);color:#fff}
+.tv{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+/* affiche */
+.half{background:var(--c);color:var(--t)}
+#duel{display:grid;grid-template-columns:1fr auto 1fr;border-radius:14px 14px 0 0;overflow:hidden}#duel .half{display:flex;align-items:center;gap:12px;padding:10px 14px;font:700 clamp(18px,2.1vw,27px)/1.05 "Barlow Condensed",Barlow,sans-serif}#duel .half:last-child{flex-direction:row-reverse;text-align:right}#duel .bd{width:48px;height:48px}#duel .mid{background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:4px 14px;font-weight:600}
+.screen{position:relative;aspect-ratio:16/9;background:#111;border-radius:14px;overflow:hidden}#duel:not([hidden])+.screen{border-radius:0 0 14px 14px}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.poster{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.poster .half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,18px);text-align:center;padding:52px 16px 78px}
+.vers{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vw,18px);color:inherit;text-decoration:none;border-radius:16px}.vers .bd{transition:transform .15s}.vers:hover .bd{transform:scale(1.05)}.vers:hover .vs{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:3px}@media(prefers-reduced-motion:reduce){.vers .bd{transition:none}}
+.poster>svg{position:absolute;inset:0;width:100%;height:100%}
+.poster .bd{width:clamp(84px,13vw,168px);height:clamp(84px,13vw,168px);position:relative}.vs{font-size:clamp(21px,3.1vw,40px);position:relative}.poster :is(.bd,.vs){z-index:1}
+.when{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#12172b;color:#fff;padding:9px 20px 10px;border-radius:0 0 14px 14px;font-weight:600;white-space:nowrap}
+.poster .btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#12172b;font-size:17px;padding:13px 26px;min-height:50px;border-radius:25px;white-space:nowrap}
+.none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--court);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:14px}
+/* liste */
+#list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#list button{width:100%;border-radius:14px;text-align:left;display:block;padding:12px 14px;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+#list button.f{background:var(--pick);box-shadow:none}#list button[aria-current=true]{background:var(--court);color:#fff;box-shadow:none}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500;color:var(--soft);margin-bottom:6px}[aria-current=true] .meta{color:#fff}
+.tm{display:flex;align-items:center;gap:10px;padding:3px 0;font-size:17px}.tm .bd{width:34px;height:34px}.tm i{margin-left:auto;font:700 23px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}.tm.lo{font-weight:500;opacity:.78}
+.live{background:var(--live);color:#fff;padding:2px 10px;border-radius:11px;font-weight:600}
+.bd{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#0b2a55;font:700 13px/1 "Barlow Condensed",sans-serif;overflow:hidden;box-shadow:0 0 0 1px rgb(18 23 43/.12)}.bd img{width:76%;height:76%;object-fit:contain}
+.score{font:700 21px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+form{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}form label{flex:1 0 100%}
+input[type=url]{flex:1 1 220px;font:16px Barlow,sans-serif;padding:10px 16px;min-height:44px;border:1px solid var(--soft);border-radius:22px;background:var(--bg);color:inherit}
+#stats{border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}#stats div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;font-weight:600}#stats iframe{width:100%;border:0;display:block;background:#fff;height:min(78vh,760px)}
+.tv.on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.on #list{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.et{background:none;color:inherit;padding:0;width:46px;height:46px;min-height:46px;display:grid;place-items:center;border-radius:50%;flex:none}.et:hover{background:rgb(127 127 127/.25);filter:none}.et svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.et[aria-pressed=true] svg{fill:currentColor}
+.clw{position:relative;border-radius:14px}.clw .cl{height:100%;color:inherit}.sobre{overflow:hidden;background:light-dark(#fff,#1b2036);box-shadow:inset 0 0 0 1px light-dark(#dcdfea,#39415c)}.sobre .cl{padding-bottom:28px}.sobre::after{content:'';position:absolute;inset:auto 0 0;height:12px;background:linear-gradient(115deg,var(--c) 68%,var(--d) 68.3%);pointer-events:none}.sobre .et{color:light-dark(#5b6480,#aab2cc)}.sobre:hover{box-shadow:inset 0 0 0 2px var(--c)}.clw .et{position:absolute;right:4px;top:4px}.nomf{display:flex;align-items:center;gap:10px}.nomf .et svg{width:34px;height:34px}.nomf .et{width:52px;height:52px}
+/* outils sous la vidéo et filtres */
+button svg{width:21px;height:21px;flex:none}.ib{width:46px;padding:0;display:inline-grid;place-items:center}.nu{background:none}.nu:hover{background:light-dark(#eceef6,#2a3149);filter:none}#chain,#scores{display:inline-flex;align-items:center;gap:9px}#chain[hidden]{display:none}.bar #info{flex:1 1 auto}.outils{flex-wrap:nowrap;align-items:center;position:relative}#part{position:absolute;right:0;top:calc(100% + 8px);z-index:5;min-width:190px;padding:6px;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px light-dark(#dcdfea,#39415c),0 12px 30px rgb(0 0 0/.22)}#part :is(a,button){display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;padding:8px 14px;border-radius:10px;background:none;color:inherit;font-weight:600;text-decoration:none}#part :is(a,button):hover{background:light-dark(#eceef6,#2a3149);filter:none}
+@media(max-width:680px){#scores{padding:4px 13px 4px 11px;gap:7px;font-size:14px;line-height:1.1;text-align:left}#scores span span{display:block}#filters{width:100%;justify-content:space-between;flex-wrap:nowrap;gap:6px}#filters .seg button{padding-inline:12px}.bar{gap:4px 8px}.bar #info{flex:1 1 130px}.outils{width:100%;gap:6px}.outils #share{margin-left:auto}#chain{padding-inline:10px}}
+@media(max-width:345px){#filters{flex-wrap:wrap}}
+/* multiplex */
+#multi .mq,.mq{display:flex;align-items:baseline;gap:.22em;white-space:nowrap;font:400 30px/1.1 Damion,cursive}#multi .mq b,.mq b{display:inline;font:700 .84em/1 "Barlow Condensed",Barlow,sans-serif;color:var(--ball)}h2 .mq{font-size:44px;gap:.22em}h2 .mq b{color:light-dark(#c2560c,#f58a3c)}#multi .dsc{display:block}@media(max-width:600px){#multi .mq{font-size:25px}h2 .mq{font-size:36px}}@media(max-width:385px){#multi .mq{flex-direction:column;gap:0;font-size:27px;line-height:1}}
+.wide{max-width:1900px;margin:auto}#mxc button{padding:6px 14px 6px 8px}#mxc .bd{width:30px;height:30px}#mxc button[aria-pressed=true]{background:var(--court);color:#fff}#mxc .x{font-size:20px;line-height:1;margin-left:2px}#mxn{margin-top:10px}#mxc button:disabled{opacity:.7;cursor:default;filter:none}
+#mxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}#mxg.n1{grid-template-columns:minmax(0,1100px);justify-content:center}
+.mx{border-radius:14px;overflow:hidden;background:#12172b;color:#fff}.mx .hdm{display:grid;grid-template-columns:1fr 1fr;min-height:52px;cursor:pointer}.n1 .hdm{cursor:default}.mx .half{display:flex;align-items:center;gap:10px;padding:7px 12px;font:700 21px/1.05 "Barlow Condensed",Barlow,sans-serif}.mx .half:last-child{flex-direction:row-reverse;text-align:right}
+.cmd{display:grid;grid-template-columns:1fr 1fr;gap:1px}.cmd button{border-radius:0;background:#12172b;color:#fff;min-height:48px;padding:8px;white-space:nowrap}.cmd button:hover{background:#262d49;filter:none}.cmd .son[aria-pressed=true]{background:var(--ball);color:#1c1008}.mx svg{width:20px;height:20px;flex:none}#mxg.n1 .gd{display:none}#mxg.n1 .cmd{grid-template-columns:1fr}
+#mxg.g{grid-template-columns:minmax(0,3fr) minmax(250px,1fr);grid-template-rows:auto auto 1fr;align-items:start}#mxg.g .mx{grid-column:2}#mxg.g .mx.big{grid-column:1;grid-row:1/span 3}#mxg.g .mx:not(.big) .hdm{min-height:40px}#mxg.g .mx:not(.big) .half{font-size:17px;padding:4px 8px;gap:7px}#mxg.g .mx:not(.big) .half .bd{width:28px;height:28px}#mxg.g .mx:not(.big) .cmd button{font-size:15px;min-height:44px}
+/* tablette debout : l'un sous l'autre ; agrandi : un grand en haut, les autres par deux dessous */
+@media(max-width:899px) and (orientation:portrait),(max-width:599px){#mxg{grid-template-columns:minmax(0,1fr)}#mxg.g{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}#mxg.g .mx{grid-column:auto}#mxg.g .mx.big{grid-column:1/-1;grid-row:auto;order:-1}}
+@media(max-width:599px){#mxg.g{grid-template-columns:minmax(0,1fr)}#mxg{scroll-margin-top:8px}#mxg.g .mx.big{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:2;box-shadow:0 0 0 8px var(--bg)}
+#mxc{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}#mxc button{flex:none}
+main #multi{gap:12px;padding:10px 12px;margin-bottom:16px}main #multi .mini{grid-template-columns:repeat(2,26px);gap:3px}main .mini i{height:17px}main #multi>span>b{font-size:19px}#multi .dsc{display:none}}
+#multi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--court);color:#fff;text-decoration:none;border-radius:14px;padding:9px 14px;margin-bottom:18px}#multi:hover{background:var(--deep)}#multi>span>b{display:block;font:700 22px/1.15 "Barlow Condensed",Barlow,sans-serif}
+.mini{display:grid;grid-template-columns:repeat(2,36px);gap:3px}.mini i{display:grid;grid-template-columns:1fr 1fr;height:20px;border-radius:4px;overflow:hidden}
+.mx iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+/* classement et clubs */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 44px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:14px;color:var(--soft)}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:nth-child(2),td:nth-child(2){text-align:left}td:first-child,td:nth-child(3){font:700 23px/1 "Barlow Condensed",Barlow,sans-serif}tr.f td{background:var(--pick)}
+td a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-weight:600;min-height:40px}td a:hover{text-decoration:underline}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:18px}.cl{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;text-decoration:none;border-radius:14px;padding:22px 12px 16px}.cl .bd{width:96px;height:96px;font-size:26px}.cl b{display:block;font:700 23px/1.05 "Barlow Condensed",Barlow,sans-serif}.cl span span{font-size:14px}.cl:hover{filter:brightness(1.06)}
+.club{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,31%);margin:16px 0 34px;border-radius:18px;min-height:340px}.club .id{display:flex;align-items:center;gap:32px;padding:34px 20px 34px 34px}.club .bd{width:156px;height:156px;font-size:38px}.club h2{font-size:clamp(42px,5.6vw,72px);line-height:.95}.club .row{margin-top:20px}.club .btn{background:#fff;color:#12172b}.club .btn:disabled{background:none;color:inherit;box-shadow:inset 0 0 0 1px;cursor:default}
+.fili{position:absolute;z-index:-1;inset:0 24% 0 auto;width:560px;display:grid;place-items:center;pointer-events:none;mix-blend-mode:screen;opacity:.17}.fili img{width:560px;height:560px;max-width:none;object-fit:contain;filter:grayscale(1) invert(1)}.clair .fili{mix-blend-mode:multiply;opacity:.13}.clair .fili img{filter:grayscale(1)}
+.chif{display:flex;flex-wrap:wrap;gap:2px 22px;margin:8px 0 0}.chif span{display:inline-flex;align-items:baseline;gap:7px}.chif b{font:700 34px/1.1 "Barlow Condensed",Barlow,sans-serif}.forme{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 0}.forme span{margin-right:5px}.forme .vd{margin:0;box-shadow:0 0 0 2px #fff}.forme .nul{background:none;color:inherit;box-shadow:inset 0 0 0 2px}button.forme{justify-content:flex-start;background:none;color:inherit;padding:0;border-radius:8px;font-weight:inherit;min-height:44px;margin:4px 0 -8px;text-align:left}button.forme:hover{filter:none}button.forme:hover span{text-decoration:underline;text-underline-offset:.2em}.der{margin-bottom:0;min-height:44px}.score small{font:500 16px/1 Barlow,sans-serif;color:var(--soft)}
+.club .pro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;border-radius:0;padding:26px 24px 26px 72px;font-weight:500;font-size:16px;line-height:1.3;clip-path:polygon(56px 0,100% 0,100% 100%,0 100%);background:var(--c);color:var(--t)}.club .pro .bd{width:104px;height:104px}.club .pro b{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif}.club .pro:hover{filter:none}.club .pro:hover b{text-decoration:underline;text-underline-offset:.15em}
+@media(max-width:900px){.club{grid-template-columns:minmax(0,1fr);min-height:0}.fili{inset:-70px -170px auto auto;width:440px}.fili img{width:440px;height:440px}.club .pro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;text-align:left;justify-items:start;padding:46px 24px 20px;clip-path:polygon(0 28px,100% 0,100% 100%,0 100%)}.club .pro .bd{width:72px;height:72px;grid-row:1/4;grid-column:1}.club .pro>:not(.bd){grid-column:2}}
+.vd{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:12px;border-radius:50%;background:#c21a2e;color:#fff;font:700 16px/1 Barlow,sans-serif}.vd.v{background:#1b7a43}
+.ms{list-style:none;margin:12px 0 0;padding:0}.ms button{width:100%;border-radius:0;background:none;border-bottom:1px solid var(--line);display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;text-align:left;justify-content:stretch;padding:8px 4px;font-weight:500}
+.foot{margin-top:28px;font-size:14px}.foot button{font-size:14px;min-height:36px;padding:6px 14px}
+h1{white-space:nowrap;display:flex;align-items:center;gap:12px}.lig{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px 6px;border-radius:9px;background:#fff;color:#0b2a55;font:700 19px/1 'Barlow Condensed',Barlow,sans-serif}.lig small{font:600 13px/1 Barlow,sans-serif;color:#50576f}.hs{display:inline-flex;align-items:baseline;gap:.13em;font:400 1.16em/1 Damion,cursive}.hs b{font:700 .86em/1 "Barlow Condensed",Barlow,sans-serif;color:var(--ball)}nav svg{flex:none}
+@media(min-width:681px) and (max-width:900px){nav svg{display:none}nav a{padding:11px 15px}}
+@media(max-width:900px){.screen{aspect-ratio:4/3}.screen.play{aspect-ratio:16/9}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){header{min-height:60px}h1{font-size:29px}h1 svg{width:34px;height:34px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--card);box-shadow:0 -1px 0 var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}nav a{flex:1;flex-direction:column;gap:2px;font-size:14px;padding:6px 4px;color:var(--soft);border-radius:14px}nav a[aria-current]{background:none;color:light-dark(#0b2a55,#ffb27c)}nav svg{width:25px;height:25px}
+.main{padding-bottom:110px}.top{gap:12px}h2{font-size:30px}.tv,.tv.on{grid-template-columns:minmax(0,1fr);gap:22px}.on>section:first-child{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-bottom:8px}.on #info,.on #add{display:none}#stats iframe{height:640px}.x{display:none}#duel .half{padding:8px 10px;gap:8px}#duel .bd{width:38px;height:38px}#duel .mid{padding:4px 9px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cl .bd{width:86px;height:86px}.club .id{flex-direction:column;align-items:flex-start;gap:16px;padding:24px 20px 14px}.club .id>.bd{width:104px;height:104px}.club .row{gap:8px}.club .row .btn{padding-inline:15px}.poster .half{padding:44px 8px 76px}.poster .btn{bottom:14px;min-height:46px;padding:11px 24px}th,td{padding:6px 4px}td a{gap:8px}.meta{font-size:14px}}
+@media(max-width:680px){#scores span span{display:inline}#scores{font-size:15px;padding-inline:15px}}
+</style>
+</head><body><main>
+<div class="band top0"><header class="in"><h1><a id="home" href="#matchs" aria-label="Hoop Side LF2, retour à l'accueil"><svg viewBox="58 76 392 360" aria-hidden="true"><clipPath id="hb"><circle cx="236" cy="256" r="170"/></clipPath><circle cx="236" cy="256" r="170" fill="#f58a3c"/><g clip-path="url(#hb)" fill="none" stroke="#0b2a55" stroke-width="18"><path d="M0 256H236"/><path d="M236 0V512"/><circle cx="32" cy="256" r="125.375"/></g><path d="M262 168L414 256L262 344Z" fill="#0b2a55" stroke="#0b2a55" stroke-width="64" stroke-linejoin="round"/><path d="M262 168L414 256L262 344Z" fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round"/></svg><span class="hs" aria-hidden="true">Hoop<b>SIDE</b></span></a><span class="lig">LF2<small>bêta</small></span></h1><nav aria-label="Rubriques"><a href="#matchs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M10 8.2v4.6l4-2.3z"/></svg>Matchs</a><a href="#multiplex" id="navfc" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Multiplex</a><a href="#classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V13H9V20M9 20V5H15V20M15 20V10H20V20M2 20H22"/></svg>Classement</a><a href="#clubs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L20 6V12Q20 18 12 21Q4 18 4 12V6Z"/></svg>Clubs</a></nav></header></div>
+<div id="v-matchs">
+<div class="band stage"><div class="in"><button id="fav"></button><div class="frise"><button id="dg" class="dfl" aria-label="Dates précédentes" title="Dates précédentes"></button><div id="days" role="group" aria-label="Choisir une soirée"></div><button id="dd" class="dfl" aria-label="Dates suivantes" title="Dates suivantes"></button></div></div></div>
+<div class="band main" style="padding-bottom:0"><div class="in">
+<div class="top"><div id="sum"></div>
+<div class="row" id="filters"><button id="scores"></button></div></div>
+<a id="multi" href="#multiplex" hidden></a>
+<div class="tv"><section aria-label="Match choisi">
+<div id="duel" hidden></div><div class="screen" id="screen"></div>
+<div class="bar"><p id="info" aria-live="polite"></p><button id="chain" class="hot2 nu" aria-pressed="false" hidden></button><div class="row outils"><div class="seg"><button id="prev" class="ib" aria-label="Match précédent" title="Match précédent"></button><button id="next" class="ib" aria-label="Match suivant" title="Match suivant"></button></div><span id="ls"></span><button id="share" class="ib nu" aria-label="Partager ce match" title="Partager ce match" hidden></button><button id="addb" class="ib nu" aria-label="Ajouter un lien vidéo" title="Ajouter un lien vidéo" aria-expanded="false" aria-controls="add"></button><div id="part" hidden></div></div></div>
+<form id="add" hidden><label for="url">Colle le lien YouTube de ce match. Il reste enregistré sur cet appareil.</label><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button>Enregistrer</button><p id="msg" role="status" class="soft"></p></form>
+</section><section id="stats" aria-label="Live stat" hidden></section><ul id="list" aria-label="Matchs de la soirée"></ul></div>
+</div></div></div>
+<div class="band main" id="v-multiplex" hidden style="padding-bottom:0"><div class="wide"><div class="hd"><div><h2><span class="hs mq">Multiplex<b>FULL COURT</b></span></h2><p class="soft" id="mxs"></p></div><a class="btn" href="#matchs">Retour aux matchs</a></div><div class="row" id="mxc" aria-label="Matchs à afficher"></div><p class="soft" id="mxn" aria-live="polite"></p><div id="mxg"></div></div></div>
+<div class="band main"><div class="in"><div id="v-classement" hidden></div><div id="v-clubs" hidden></div>
+<p class="soft foot">Calendrier, scores, classement et liens relevés sur lf2.ffbb.com. Dernier changement : le <span id="maj">25 décembre 2026</span>. « En cours » est déduit de l'heure du match et du score final. Rouen Bihorel diffuse ses matchs à domicile sur Delaunay+, pas sur YouTube.</p>
+<p class="soft foot" style="margin-top:10px">Hoop Side, le jeu au présent. <a href="https://hoopdiary.net" target="_blank" rel="noopener" style="color:inherit">Hoop Diary</a>, la mémoire du jeu. #basketballeverywhere. Projet indépendant, sans lien officiel avec la FFBB ni avec les clubs.</p>
+<p class="soft foot" style="margin-top:10px">© 2026 Frank Cambus. Tous droits réservés sur les éléments propres à Hoop Side. Les vidéos, les noms et les logos des clubs restent la propriété de leurs titulaires.</p>
+<p class="soft foot" id="aud" hidden style="margin-top:10px">Les visites sont comptées de façon anonyme, avec GoatCounter. <button id="nocpt"></button></p></div></div>
+</main>
+<script>
+{
+const EMBED=location.protocol.startsWith("http");
+const LOGOS={AUL:'logos/AUL.svg',FEY:'logos/FEY.svg',GEI:'logos/GEI.svg',MDV:'logos/MDV.svg',MON:'logos/MON.svg',MTB:'logos/MTB.svg',NIC:'logos/NIC.svg',PFF:'logos/PFF.svg',RBH:'logos/RBH.svg',RMS:'logos/RMS.svg',ROC:'logos/ROC.svg',SAH:'logos/SAH.svg',TRI:'logos/TRI.svg',VOI:'logos/VOI.svg'};
+const Y='https://www.youtube.com/';
+const C={AUL:["Aulnoye", "@asabasketLF2/streams"],FEY:["Feytiat", "@feytiatbasket8713/streams"],GEI:["Geispolsheim", "@CJSGeispolsheim-67118/streams"],MDV:["Mondeville", "@USOMondevilleBasket/streams"],MON:["Monaco", "@monaco_basket/streams"],MTB:["Montbrison", "@ForezBasketball/streams"],NIC:["Nice", "@CavigalNiceBasket06/streams"],PFF:["Pôle France", "@FFBB_officiel/streams"],RBH:["Rouen Bihorel", "https://delaunayplus.com/"],RMS:["Reims", "@champagnebasketfeminin4271/streams"],ROC:["Roche Vendée", "@larochevendee/streams"],SAH:["Saint-Amand", "@saintamandhainautbaskettv5473/streams"],TRI:["Trith-Saint-Léger", "@Hainauttv/streams"],VOI:["Voiron", "@PaysVoironnaisBasketClubPVBC/streams"]};
+// date heure journée - reçoit visiteur score vidéo livestat
+let M=`2026-12-19 20:00 13 - NIC VOI 71-70 R0LU1enAxdA 2875471
+2026-12-19 20:00 13 - FEY GEI 89-68 vh-2z5EVHYM 2875473
+2026-12-19 20:00 13 - MTB AUL 70-67 fvIuacRd_Os 2875475
+2026-12-19 20:00 13 - ROC TRI 58-67 TszyVLTmovU 2875478
+2026-12-19 20:00 13 - SAH MON 82-77 1eJIP8Qq5hE 2875480
+2026-12-19 20:00 13 - RMS MDV 72-67 yNM--gOQIzE 2875481
+2026-12-19 20:00 13 - RBH PFF 81-56 - 2875482
+2027-01-08 20:00 14 - RBH MON - - 2875487
+2027-01-09 18:00 14 - PFF MDV - - 2875486
+2027-01-09 20:00 14 - FEY NIC - - 2875484
+2027-01-09 20:00 14 - SAH TRI - - 2875489
+2027-01-09 20:00 14 - ROC AUL - - 2875490
+2027-01-09 20:00 14 - MTB GEI - - 2875492
+2027-01-09 20:00 14 - RMS VOI - - 2875493
+2027-01-15 20:00 15 - MON PFF - - 2875496
+2027-01-16 20:00 15 - VOI FEY - - 2875498
+2027-01-16 20:00 15 - NIC MTB - - 2875500
+2027-01-16 20:00 15 - GEI ROC - - 2875501
+2027-01-16 20:00 15 - AUL SAH - - 2875502
+2027-01-16 20:00 15 - TRI RMS - - 2875504
+2027-01-16 20:00 15 - MDV RBH - - 2875505
+2027-01-22 18:00 16 - PFF TRI - - 2875517
+2027-01-23 20:00 16 - RBH NIC - - 2875511
+2027-01-23 20:00 16 - MTB FEY - - 2875513
+2027-01-23 20:00 16 - MDV MON - - 2875515
+2027-01-23 20:00 16 - RMS AUL - - 2875518
+2027-01-23 20:00 16 - SAH GEI - - 2875523
+2027-01-23 20:00 16 - ROC VOI - - 2875530`.split('\n').map(l=>{const[d,h,j,p,a,b,s,v0,x]=l.split(' '),v=v0=='-'?'':v0;return{x,d,h,j,p:'',a,b,s:s&&s!='-'?s:'',v,k:d+a+b}});
+// heure de Paris, été comme hiver
+const kick=m=>{const g=+new Date(m.d+'T'+m.h+':00Z'),p=new Date(g).toLocaleString('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}),o=(+p-+m.h.slice(0,2)+24)%24;return g-o*36e5};
+M.forEach(m=>m.t=kick(m));
+const G='https://lf2.ffbb.com/saison-reguliere-lf2/';
+const F={AUL:"13660-aulnoye",FEY:"14901-feytiat",GEI:"15707-geispolsheim",MDV:"2660-mondeville",MON:"14717-monaco",MTB:"13657-montbrison",NIC:"2662-nice",PFF:"13656-pole-france",RBH:"15455-rouen-bihorel",RMS:"13655-reims",ROC:"449-roche-vendee",SAH:"2657-saint-amand",TRI:"15708-trith-saint-leger",VOI:"14708-voiron"};
+// classement FFBB du 25 décembre 2026 : club points joués gagnés perdus différence
+const T={A:'VOI 24 13 11 2 190,MON 24 13 11 2 275,MDV 22 13 9 4 91,NIC 21 13 8 5 20,RMS 21 13 8 5 -12,TRI 20 13 7 6 -44,MTB 20 13 7 6 79,RBH 19 13 6 7 -85,GEI 19 13 6 7 -14,SAH 18 13 5 8 -23,FEY 18 13 5 8 -5,AUL 17 13 4 9 -9,ROC 17 13 4 9 -130,PFF 13 13 0 13 -333'};
+const R={};for(const p in T)T[p]=T[p].split(',').map((l,i)=>{const[c,pt,mj,v,d,df]=l.split(' ');return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});let maj='25 décembre';
+const live=m=>'https://fibalivestats.dcd.shared.geniussports.com/u/FFBB/'+m.x+'/';
+// couleurs des clubs : principale, secours si les deux se ressemblent
+const K={AUL:"c8400c 141414",FEY:"b40018 141414",GEI:"183054 f09024",MDV:"dc0018 161616",MON:"cc0c22 f2f2f5",MTB:"007a42 d8f0e4",NIC:"242424 d41c28",PFF:"182454 0062b8",RBH:"0048c0 d8dcfa",RMS:"1a1824 d0187e",ROC:"c01e20 3a1810",SAH:"90c024 141414",TRI:"000c48 fccc0c",VOI:"483c84 d41c6a"};
+const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+const hue=h=>{const[a,b,c]=rgb(h);return`--c:#${h};--t:${(a*.299+b*.587+c*.114)>140?'#12172b':'#fff'}`};
+const duo=m=>{const[a,a2]=K[m.a].split(' '),[b,b2]=K[m.b].split(' '),y=rgb(b),near=Math.hypot(...rgb(a).map((v,i)=>v-y[i]))<125;return near?(m.b==fav?[hue(a2),hue(b)]:[hue(a),hue(b2)]):[hue(a),hue(b)]};
+const bd=c=>`<span class="bd" aria-hidden="true">${LOGOS[c]?`<img src="${LOGOS[c]}" alt="">`:c}</span>`;
+const $=i=>document.getElementById(i);
+let mine={};try{mine=JSON.parse(localStorage.lf2liens||'{}')||{}}catch{}
+// direct programmé mais jamais démarré, selon YouTube (sauf si on a ajouté son propre lien)
+const perdu=m=>!!m.q&&!mine[m.k]&&st(m)>0;
+const vid=m=>/^[\w-]{11}$/.test(mine[m.k]||'')?mine[m.k]:m.v;
+const inapp=m=>EMBED&&vid(m)&&!(perdu(m)&&st(m)==2)&&!(m.full?m.n&&!mine[m.k]:m.v=='5q66w4dd4Hk'); // certains clubs bloquent l'affichage hors de YouTube
+const AIL={RBH:'Delaunay+'};
+const search=q=>Y+'results?search_query='+encodeURIComponent(q);
+const chan=c=>!C[c][1]?search('LF2 basket '+C[c][0]+' live'):C[c][1].startsWith('http')?C[c][1]:Y+C[c][1];
+const href=m=>vid(m)&&!(perdu(m)&&st(m)==2)?Y+'watch?v='+vid(m):m.l||chan(m.a);
+const st=m=>{const n=Date.now();return n<m.t?0:!m.s&&n<m.t+108e5?1:2};
+const label=m=>vid(m)&&!(perdu(m)&&st(m)==2)?['Voir le direct','Regarder le direct','Revoir le match'][st(m)]:AIL[m.a]?(m.l&&st(m)<2?'Voir le direct sur ':m.l?'Voir la page sur ':'Ouvrir ')+AIL[m.a]:C[m.a][1]?'Ouvrir la chaîne':'Chercher sur YouTube';
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let D=[...new Set(M.map(m=>m.d))];
+const fd=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',...o});
+const mem=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v}catch{}};
+let fav=C[mem('lf2favori')]?mem('lf2favori'):''; // aucun club choisi d'office
+const mf=m=>m.a==fav||m.b==fav;
+// compteur de visites GoatCounter : vide = éteint. N'enregistre ni le favori ni les liens ajoutés.
+const GC='directs-nm1';
+const compte=EMBED&&GC&&/\.(github\.io|hoopdiary\.net)$/.test(location.hostname);
+const file=[];let gc=null;
+const track=(path,title)=>{if(!compte||mem('nm1noncompte')=='1')return;const o={path:'lf2-'+path,title:'LF2, '+title,event:path!='appli'};gc?gc.count(o):file.push(o)};
+if(compte){
+ $('aud').hidden=false;const nb=$('nocpt'),lib=()=>nb.textContent=mem('nm1noncompte')=='1'?'Me compter à nouveau':'Ne pas me compter';lib();
+ nb.onclick=()=>{mem('nm1noncompte',mem('nm1noncompte')=='1'?'0':'1');lib()};
+ if(mem('nm1noncompte')!='1'){
+  window.goatcounter={no_onload:true,no_events:true};
+  const e=document.createElement('script');e.async=true;e.src='https://gc.zgo.at/count.js';e.dataset.goatcounter='https://'+GC+'.goatcounter.com/count';
+  e.onload=()=>{if(window.goatcounter?.count){gc=window.goatcounter;file.splice(0).forEach(o=>gc.count(o))}};document.head.append(e);
+ }
+ track('appli','Ouverture de l\'appli');
+ if(matchMedia('(display-mode: standalone)').matches)track('appli-installee','Ouverte depuis l\'icône');
+}
+let day=D.find(d=>d>=today)||D.at(-1),pool='T',sc=mem('nm1scores')=='1',cur,playing=false;
+const L=()=>M.filter(m=>m.d==day&&(pool=='T'||m.p==pool)).sort((x,y)=>mf(y)-mf(x)||[1,0,2][st(x)]-[1,0,2][st(y)]);
+// terrain FIBA 28 x 15 m, tracé à l'échelle
+const lines='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="6"><path d="M44 45H1556V855H44ZM800 45V855M44 317.7H357.2V582.3H44M357.2 352.8A97.2 97.2 0 0 1 357.2 547.2M44 93.6H205.5A364.5 364.5 0 0 1 205.5 806.4H44M108.8 382.5H129.1A67.5 67.5 0 0 1 129.1 517.5H108.8M108.8 401.4V498.6M1556 317.7H1242.8V582.3H1556M1242.8 352.8A97.2 97.2 0 0 0 1242.8 547.2M1556 93.6H1394.5A364.5 364.5 0 0 0 1394.5 806.4H1556M1491.2 382.5H1471A67.5 67.5 0 0 0 1471 517.5H1491.2M1491.2 401.4V498.6"/><circle cx="800" cy="450" r="97.2"/><circle cx="129.1" cy="450" r="14"/><circle cx="1471" cy="450" r="14"/></g></svg>';
+const hr=m=>m.h.replace(':','h');
+let shownv='';
+// enchaîner la soirée : à la fin d'une vidéo, la suivante démarre toute seule
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC={prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',share:'M12 15V4M8 7.5L12 3.5l4 4M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12',addb:'M12 5v14M5 12h14',chain:'M4 6h11M4 12h7M4 18h7M15 12.5v6l5-3z',oeil:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z',cache:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4.5 4.5l15 15'};
+for(const k of['prev','next','share','addb'])$(k).innerHTML=ico(IC[k]);
+let chn=false,fini=null;
+const suite=()=>vus.slice(vus.indexOf(cur)+1).find(m=>inapp(m)&&st(m)==2);
+function dit(){
+ const m=cur,b=$('chain');b.setAttribute('aria-pressed',chn);b.innerHTML=ico(IC.chain)+`<span>${chn?'Enchaînement activé':'Enchaîner la soirée'}</span>`;if(!m)return;
+ const n=chn&&suite();$('info').textContent='Journée '+m.j+''+(!chn?'':n?'. Ensuite, automatiquement : '+C[n.a][0]+' - '+C[n.b][0]:'. Dernière vidéo de la soirée');
+}
+function avance(){const n=suite();if(n)pick(n,true);else{chn=false;dit();$('info').textContent+='. La soirée est terminée.'}}
+addEventListener('message',e=>{
+ const f=$('screen').querySelector('iframe');if(!chn||!f||e.origin!='https://www.youtube.com'||e.source!=f.contentWindow||fini==f)return;
+ let d;try{d=JSON.parse(e.data)}catch{return}
+ if((d.event=='onStateChange'?d.info:d.info?.playerState)===0){fini=f;avance()}
+});
+function screen(auto){$('part').hidden=true;shownv='';
+ const s=$('screen'),m=cur;playing=!!m&&!$('v-matchs').hidden&&inapp(m);s.classList.toggle('play',playing);$('duel').hidden=!playing;
+ if(!m){$('duel').hidden=true;s.innerHTML='<div class="none"><p class="vs">Pas de match ce soir-là</p></div>';$('info').textContent='';$('add').hidden=$('addb').hidden=true;stats();return}
+ $('addb').hidden=false;$('add').hidden=true;$('addb').setAttribute('aria-expanded',false);
+ if(playing&&inapp(m)){const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';shownv=m.k;const[x,y]=duo(m);$('duel').innerHTML=`<div class="half" style="${x}">${bd(m.a)}<span>${C[m.a][0]}</span></div><div class="mid">${st(m)==1?'En direct':hr(m)}</div><div class="half" style="${y}">${bd(m.b)}<span>${C[m.b][0]}</span></div>`;f.title=C[m.a][0]+' - '+C[m.b][0];f.src=Y+'embed/'+vid(m)+'?rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(auto===true?'&autoplay=1':'');f.onload=()=>f.contentWindow.postMessage('{"event":"listening","id":1}','https://www.youtube.com');s.replaceChildren(f)}
+ else{const[x,y]=duo(m);s.innerHTML=`<div class="poster">${[[m.a,x],[m.b,y]].map(([c,h])=>`<div class="half" style="${h}"><a class="vers" href="#club-${c.toLowerCase()}" title="Voir la page du club">${bd(c)}<span class="vs">${C[c][0]}</span></a></div>`).join('')}${lines}<p class="when">${st(m)==1?'En cours':(m.d==today?'Ce soir':fd(m.d,{weekday:'short',day:'numeric',month:'short'}))+' à '+hr(m)}</p>${inapp(m)?`<button class="btn" id="go">${label(m)}</button>`:`<a class="btn" target="_blank" rel="noopener" href="${href(m)}">${label(m)}${EMBED&&vid(m)?' sur YouTube':''}</a>`}</div>`;
+  if($('go'))$('go').onclick=()=>{playing=true;screen()}}
+ dit();
+ $('url').value='';$('msg').textContent='';stats();
+}
+let on=false,shown='';
+function stats(){
+ const m=cur;$('share').hidden=!EMBED||!m;$('addb').hidden=!m||!!m.v&&!mine[m.k]&&!perdu(m);if($('addb').hidden){$('add').hidden=true;$('addb').setAttribute('aria-expanded',false)}const p=$('stats'),sp=m&&!sc&&st(m)==2?' et score':'';
+ $('ls').innerHTML=!m?'':EMBED?`<button id="lsb" class="hot" aria-pressed="${on}">Live stat${sp}</button>`:`<a class="btn hot" target="_blank" rel="noopener" href="${live(m)}">Live stat FFBB${sp}</a>`;
+ if($('lsb'))$('lsb').onclick=()=>{on=!on;if(on&&cur)track('livestat','Live stat ouvert');stats();$('lsb').focus()};
+ const o=EMBED&&on&&m;p.hidden=!o;document.querySelector('.tv').classList.toggle('on',!!o);
+ if(!o){p.innerHTML='';shown='';return}
+ if(shown!=m.k){shown=m.k;p.innerHTML=`<div><span>Live stat FFBB</span><a class="btn" target="_blank" rel="noopener" href="${live(m)}">Ouvrir à part</a></div><iframe title="Live stat ${C[m.a][0]} - ${C[m.b][0]}" src="${live(m)}"></iframe>`}
+}
+const ord=n=>n+(n==1?'er':'e');
+const rk=c=>R[c]?ord(R[c].i)+' du classement':'Hors classement';
+const ext=(u,t)=>`<a class="btn" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+function standings(){$('v-classement').innerHTML=`<div class="hd"><h2>Classement au ${maj}</h2>${ext(G+'classement','Classement à jour sur FFBB')}</div><div>${['A'].map(p=>`<div><table><thead><tr><th></th><th>Club</th><th>Pts</th><th class="x">J</th><th>V</th><th>D</th><th>Diff</th></tr></thead><tbody>${T[p].map(o=>`<tr class="${o.c==fav?'f':''}"><td>${o.i}</td><td><a href="#club-${o.c.toLowerCase()}">${bd(o.c)}${C[o.c][0]}</a></td><td>${o.pt}</td><td class="x">${o.mj}</td><td>${o.v}</td><td>${o.d}</td><td>${o.df}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`}
+// étoile : pleine pour le club favori
+const etoile=c=>`<button class="et" data-fav="${c}" aria-pressed="${c==fav}" aria-label="${c==fav?'Retirer':'Choisir'} ${C[c][0]} ${c==fav?'des favoris':'comme favori'}" title="${c==fav?'Retirer des favoris':'Choisir comme favori'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button>`;
+function clubs(){$('v-clubs').innerHTML='<h2>Les clubs</h2>'+(fav?'':'<p class="soft">Touche l\'étoile de ton club pour le mettre en favori.</p>')+'<div class="grid">'+Object.keys(C).sort((a,b)=>(b==fav)-(a==fav)||C[a][0].localeCompare(C[b][0],'fr')).map(c=>`<div class="clw ${c==fav?'half':'sobre'}" style="${hue(K[c].split(' ')[0])};--d:#${K[c].split(' ')[1]||K[c].split(' ')[0]}"><a class="cl" href="#club-${c.toLowerCase()}">${bd(c)}<span><b>${C[c][0]}</b><span>${rk(c)}</span></span></a>${etoile(c)}</div>`).join('')+'</div>'}
+// victoire ou défaite, vue du club (le score est toujours domicile - extérieur)
+// matchs perdus par pénalité : le vainqueur officiel n'est pas celui du terrain
+const TAPIS={};
+const vd=(m,c)=>{if(!m.s)return'';const[a,b]=m.s.split('-').map(Number),g=TAPIS[m.k]?TAPIS[m.k]==c:(m.a==c)==(a>b);return`<i class="vd ${g?'v':''}" title="${g?'Victoire':'Défaite'}">${g?'V':'D'}</i>`};
+// bannière du club : ses deux couleurs, son logo en filigrane, ses 5 derniers résultats et son prochain match
+const FILI={"AUL": 0.07, "MTB": 0.1};
+const banniere=(c,o,past,next)=>{const[k1,k2]=K[c].split(' '),n=next[0],f=past.filter(m=>m.s).slice(0,5).reverse(),adv=n&&(n.a==c?n.b:n.a);
+ return`<div class="club half ${/#12172b/.test(hue(k1))?'clair':''}" style="${hue(k1)}"><div class="fili" aria-hidden="true"${FILI[c]?` style="opacity:${FILI[c]}"`:''}>${LOGOS[c]?`<img src="${LOGOS[c]}" alt="">`:''}</div><div class="id">${bd(c)}<div><div class="nomf"><h2>${C[c][0]}</h2>${etoile(c)}</div>${o?`<p class="chif"><span><b>${rk(c).split(' ')[0]}</b> ${rk(c).split(' ').slice(1).join(' ')}</span><span><b>${o.v}</b> victoires</span><span><b>${o.d}</b> défaites</span></p>`:`<p>${rk(c)}</p>`}${f.length?`${sc?'<p class="forme">':`<button class="forme" aria-label="${f.length} derniers matchs, scores masqués. Afficher les scores" title="Cliquer pour afficher les scores">`}<span>${f.length} derniers matchs</span>${sc?f.map(m=>vd(m,c)).join(''):f.map(()=>'<i class="vd nul">?</i>').join('')}${sc?'</p>':'</button>'}`:''}<div class="row">${ext(G+'equipe/'+F[c],'Page du club FFBB')}${ext(chan(c),!C[c][1]?'Chercher sur YouTube':AIL[c]?'Directs sur '+AIL[c]:'Chaîne YouTube')}</div></div></div>${n?`<button class="pro half" style="${hue(k2)}" data-k="${n.k}"><span>${st(n)==1?'En cours':'Prochain match'}</span>${bd(adv)}<b>${n.a==c?'reçoit':'chez'} ${C[adv][0]}</b><span>${fd(n.d,{weekday:'long',day:'numeric',month:'long'})} à ${hr(n)}</span></button>`:''}</div>`};
+const etroit=matchMedia('(max-width:820px)');etroit.onchange=()=>{const h=location.hash.slice(6).toUpperCase();if(location.hash.startsWith('#club-')&&C[h])club(h)};
+function club(c){
+ const o=R[c],l=M.filter(m=>m.a==c||m.b==c),row=m=>`<li><button data-k="${m.k}"><span>${fd(m.d,{weekday:'short',day:'numeric',month:'short'})}</span><span class="tm">${bd(m.a==c?m.b:m.a)}${m.a==c?'reçoit':'chez'} ${C[m.a==c?m.b:m.a][0]}${sc&&TAPIS[m.k]?' (tapis vert)':''}</span><span class="score">${st(m)<2?hr(m):sc?vd(m,c)+m.s:`<small>${vid(m)&&!perdu(m)?'Replay':'Terminé'}</small>`}</span></button></li>`;
+ const past=l.filter(m=>st(m)==2).reverse(),next=l.filter(m=>st(m)<2);
+ $('v-clubs').innerHTML=`<a class="btn" href="#clubs">Tous les clubs</a>${banniere(c,o,past,next)}${l.length?`<div class="two">${(etroit.matches?[1,0]:[0,1]).map(i=>[`<div><div class="hd der"><h2>Derniers matchs</h2>${past.length?'<button id="scores2"></button>':''}</div><ul class="ms">${past.map(row).join('')}</ul></div>`,`<div><div class="hd der"><h2>Prochains matchs</h2></div><ul class="ms">${next.map(row).join('')}</ul></div>`][i]).join('')}</div>`:'<p>Ses matchs ne figurent pas dans le calendrier de la fédération.</p>'}`;
+ scl();
+}
+$('v-clubs').onclick=e=>{if(e.target.closest('#scores2,button.forme'))return flip();const f=e.target.closest('[data-fav]');if(f){const c=f.dataset.fav;const neuf=!fav&&(choix||location.hash=='#clubs');fav=fav==c?'':c;mem('lf2favori',fav);if(neuf&&fav)retour();for(const b of $('v-clubs').querySelectorAll('[data-fav]')){const w=b.closest('.clw'),x=b.dataset.fav==fav;if(w){w.classList.toggle('half',x);w.classList.toggle('sobre',!x)}b.outerHTML=etoile(b.dataset.fav)}$('v-clubs').querySelector(`[data-fav="${c}"]`)?.focus({preventScroll:true});standings();return}const b=e.target.closest('[data-k]');if(!b)return;show(M.find(x=>x.k==b.dataset.k))};
+// lien partagé : #match-tou-ang ouvre l'appli sur cette affiche
+let want='';
+const slug=m=>(m.a+'-'+m.b).toLowerCase();
+function aller(){const l=M.filter(m=>slug(m)==want),m=l.find(m=>m.d>=today)||l.at(-1);if(!m)return;if(!sc&&st(m)==2)on=false;playing=false;day=m.d;cur=m}
+// multiplex : jusqu'à 4 vidéos côte à côte. Chacun lance ses vidéos, une seule a le son.
+const MX=4,tel=matchMedia('(max-width:599px)');
+let mx=[],son='',gr='',mxd='';
+const hp='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z';
+// agrandir ne déplace aucune vidéo dans la page : elles continuent toutes
+function taille(){if(!mx.includes(gr)||mx.length<2)gr='';$('mxg').className='n'+mx.length+(gr?' g':'');for(const d of $('mxg').children){const o=d.dataset.k==gr,b=d.querySelector('.gd'),t=tel.matches?(o?'Ne plus fixer':'Fixer en haut'):o?'Réduire':'Agrandir';d.classList.toggle('big',o);b.setAttribute('aria-label',t+' '+d.querySelector('iframe').title);d.querySelector('.hdm').title=t;b.innerHTML=ico(tel.matches?(o?'M4 5h16M12 9v11M7 15l5 5 5-5':'M4 5h16M12 20V9M7 14l5-5 5 5'):o?'M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6':'M4 10V4h6M20 14v6h-6M4 4l6 6M20 20l-6-6')+`<span>${t}</span>`}}
+const soirfc=()=>{const ok=D.filter(d=>M.filter(m=>m.d==d&&inapp(m)).length>1);return ok.filter(d=>d<=today).at(-1)||ok[0]||''};
+const mxl=()=>M.filter(m=>m.d==day&&inapp(m)).sort((x,y)=>mf(y)-mf(x)||[1,0,2][st(x)]-[1,0,2][st(y)]);
+const dire=(f,func)=>f?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:[]}),'https://www.youtube.com');
+function sons(){for(const d of $('mxg').children){const o=d.dataset.k==son,b=d.querySelector('.son'),t=o?'Son activé':'Mettre le son';b.setAttribute('aria-pressed',o);b.title=t;b.setAttribute('aria-label',t+', '+d.querySelector('iframe').title);b.innerHTML=ico(hp+(o?'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5'))+`<span>${o?'Son activé':gr&&d.dataset.k!=gr?'Son':'Mettre le son'}</span>`;dire(d.querySelector('iframe'),o?'unMute':'mute')}}
+function mux(){
+ if(!$('mxg').children.length&&mxl().length<2&&soirfc())day=soirfc();
+ const l=mxl(),g=$('mxg');
+ if(mxd!=day&&l.length>1){mxd=day;gr='';mx=l.filter(m=>st(m)==1).slice(0,MX).map(m=>m.k);if(mx.length<2)mx=l.slice(0,2).map(m=>m.k);son=mx[0]||''}
+ mx=mx.filter(k=>l.some(m=>m.k==k));if(!mx.includes(son))son=mx[0]||'';
+ const w=fd(day,{weekday:'long',day:'numeric',month:'long'});
+ $('mxs').textContent=(day==today?'Ce soir':w[0].toUpperCase()+w.slice(1))+'. '+(l.length<2?'Il faut au moins deux matchs avec leur vidéo. Reviens aux matchs pour choisir une autre soirée.':'Choisis jusqu\'à 4 matchs, lance les vidéos, puis '+(tel.matches?'fixe en haut':'agrandis')+' celui que tu veux suivre de près.');
+ const ok=l.length>1;$('mxc').hidden=!ok;if(!ok)mx=[];
+ $('mxn').hidden=!ok;$('mxn').textContent=mx.length+' match'+(mx.length>1?'s':'')+' sur '+MX+(mx.length>=MX?' : le maximum est atteint. Retire un match bleu pour en choisir un autre.':'. ')+(tel.matches&&mx.length<MX?'Chaque vidéo lancée consomme des données, même hors de l\'écran.':'');
+ $('mxc').innerHTML=ok?l.map(m=>{const o=mx.includes(m.k);return`<button data-k="${m.k}" aria-pressed="${o}" ${!o&&mx.length>=MX?'disabled':''}>${bd(m.a)}${bd(m.b)}${C[m.a][0]} - ${C[m.b][0]}${st(m)==1?' <span class="live">En cours</span>':''}${o?'<span class="x" title="Retirer">×</span>':''}</button>`}).join(''):'';
+ // on ne touche pas aux vidéos déjà ouvertes, pour ne pas les couper
+ for(const d of[...g.children]){const m=l.find(m=>m.k==d.dataset.k);if(!mx.includes(d.dataset.k)||vid(m)!=d.dataset.v)d.remove()}
+ for(const k of mx)if(![...g.children].some(d=>d.dataset.k==k)){
+  const m=l.find(m=>m.k==k),[x,y]=duo(m),d=document.createElement('div'),f=document.createElement('iframe');
+  d.className='mx';d.dataset.k=k;d.dataset.v=vid(m);
+  d.innerHTML=`<div class="hdm"><div class="half" style="${x}">${bd(m.a)}<span>${C[m.a][0]}</span></div><div class="half" style="${y}">${bd(m.b)}<span>${C[m.b][0]}</span></div></div>`;
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=C[m.a][0]+' - '+C[m.b][0];
+  f.src=Y+'embed/'+vid(m)+'?rel=0&enablejsapi=1&playsinline=1&origin='+encodeURIComponent(location.origin)+(k==son?'':'&mute=1');
+  const c=document.createElement('div');c.className='cmd';c.innerHTML='<button class="son"></button><button class="gd"></button>';
+  c.querySelector('.son').onclick=()=>{son=k;sons()};const zoom=()=>{gr=gr==k?'':k;if(gr)son=k;taille();sons();if(gr&&tel.matches)$('mxg').scrollIntoView({block:'start'})};c.querySelector('.gd').onclick=zoom;d.querySelector('.hdm').onclick=()=>{if(mx.length>1)zoom()};
+  d.append(f,c);g.append(d)}
+ taille();sons();
+}
+$('mxc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;mx=mx.includes(k)?mx.filter(x=>x!=k):mx.length<MX?[...mx,k]:mx;mux();$('mxc').querySelector(`[data-k="${k}"]`)?.focus()};
+tel.addEventListener('change',()=>{list();if(!$('v-multiplex').hidden)mux()});
+function route(e){
+ const quiet=e===true,lien=location.hash.match(/^#match-([a-z]{3}-[a-z]{3})$/);
+ if(lien){want=lien[1];try{history.replaceState(null,'','#matchs')}catch{}aller();track('lien-partage','Arrivée par un lien partagé')}
+ const h=location.hash.slice(1),c=h.startsWith('club-')?h.slice(5).toUpperCase():'',v=C[c]||h=='clubs'?'clubs':h=='classement'?'classement':h=='multiplex'&&EMBED?'multiplex':'matchs';
+ for(const x of['matchs','classement','clubs','multiplex'])$('v-'+x).hidden=x!=v;
+ for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(v=='clubs')C[c]?club(c):clubs();
+ if(!quiet&&v!='matchs')track(v,{clubs:'Rubrique Clubs',classement:'Rubrique Classement',multiplex:'Full Court (multiplex)'}[v]);
+ if(v=='classement')standings();
+ if(v=='multiplex')mux();else if(mxd){$('mxg').replaceChildren();mxd=''}
+ if(v!='clubs')choix=false;if(v=='matchs'){favbar();days();list();if(!playing||shownv!=cur?.k)screen();else stats()}else if(playing)screen()
+ if(h&&!quiet)scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+let vus=[];
+function list(){
+ const l=vus=L();
+ const tm=(m,c,k)=>{const q=sc&&m.s?m.s.split('-').map(Number):0;return`<span class="tm ${q&&q[k]<q[1-k]?'lo':''}">${bd(c)}${C[c][0]}${q?`<i>${q[k]}</i>`:''}</span>`};
+ $('list').innerHTML=l.map((m,i)=>`<li><button class="${mf(m)?'f':''}" data-i="${i}" aria-current="${m==cur}"><span class="meta"><span>${hr(m)}</span>${st(m)==1&&!perdu(m)?'<span class="live">En cours</span>':`<span>${perdu(m)?(st(m)==1?'Direct pas encore lancé':'Pas de replay'):vid(m)?(st(m)==2?(m.s?'Replay':'Vidéo, score en attente'):'Direct prêt'):AIL[m.a]?'Sur '+AIL[m.a]:m.r?'Vidéo retirée':st(m)==2?'Pas de replay':'Pas encore de lien'}</span>`}</span>${tm(m,m.a,0)}${tm(m,m.b,1)}</button></li>`).join('');
+ const n=l.filter(m=>vid(m)&&!perdu(m)).length;
+ const w=fd(day,{weekday:'long',day:'numeric',month:'long'});$('sum').innerHTML=`<h2>${day==today?'Ce soir':w[0].toUpperCase()+w.slice(1)}</h2><p class="soft">Ligue Féminine 2. ${l.length} match${l.length>1?'s':''}, ${n?n+(day<today?' replay':day==today?' vidéo':' direct')+(n>1?'s':'')+(day>today?n>1?' prêts':' prêt':''):day<today?'aucun replay':'aucun direct annoncé pour l\'instant'}</p>`;
+ const fc=mxl();$('multi').hidden=fc.length<2;$('navfc').hidden=!(EMBED&&soirfc());
+ if(fc.length>1)$('multi').innerHTML=`<span class="mini" aria-hidden="true">${fc.slice(0,4).map(m=>{const[x,y]=duo(m);return`<i><b class="half" style="${x}"></b><b class="half" style="${y}"></b></i>`}).join('')}</span><span><span class="hs mq">Multiplex<b>FULL COURT</b></span><span class="dsc">${tel.matches?'Jusqu\'à 4 matchs à la fois':`Jusqu'à 4 matchs en même temps. ${fc.length} en vidéo ${day==today?'ce soir':'ce soir-là'}.`}</span></span><span class="btn hot">Ouvrir</span>`;
+ $('chain').hidden=!(l.filter(m=>inapp(m)&&st(m)==2).length>1);
+}
+function days(){$('days').innerHTML=D.map(d=>{return`<button data-d="${d}" aria-pressed="${d==day}"><span>${d==today?'Ce soir':fd(d,{weekday:'short'}).replace('.','')}</span><span class="big">${+d.slice(8)}</span><span>${fd(d,{month:'short'})}</span></button>`}).join('');const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-($('days').clientWidth-78)/2}
+function reset(){playing=false;chn=false;const l=L();cur=l.find(m=>mf(m)&&st(m)<2)||l.find(m=>st(m)==1)||l[0];if(cur&&!sc&&st(cur)==2)on=false;list();screen()}
+function pick(m,auto){if(m!=cur&&!sc&&st(m)==2)on=false;cur=m;if(m)track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);if(!inapp(m))playing=false;list();screen(auto)}
+function zap(n){const l=chn?L().filter(m=>inapp(m)&&st(m)==2):L();if(l.length)pick(l[(l.indexOf(cur)+n+l.length)%l.length])}
+// ordinateur : flèches pour faire défiler les dates (au doigt, on glisse)
+$('dg').innerHTML=ico(IC.prev);$('dd').innerHTML=ico(IC.next);
+const bouts=()=>{const d=$('days'),x=d.scrollWidth-d.clientWidth;if(!d.clientWidth)return;d.parentNode.classList.toggle('plus',x>4);$('dg').disabled=d.scrollLeft<3;$('dd').disabled=d.scrollLeft>x-3};
+const glisse=s=>{const d=$('days');d.scrollBy({left:s*Math.max(86,Math.floor(d.clientWidth*.85/86)*86),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('dg').onclick=()=>glisse(-1);$('dd').onclick=()=>glisse(1);
+$('days').addEventListener('scroll',bouts,{passive:true});const rod=new ResizeObserver(bouts);rod.observe($('days'));
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;days();reset()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=vus[b.dataset.i];pick(m);$('list').querySelector(`[data-i="${vus.indexOf(m)}"]`)?.focus({preventScroll:true})}};
+const scl=()=>{for(const b of document.querySelectorAll('#scores,#scores2')){b.innerHTML=ico(sc?IC.oeil:IC.cache)+`<span>Scores <span>${sc?'visibles':'masqués'}</span></span>`;b.title=sc?'Cliquer pour masquer les scores':'Cliquer pour afficher les scores'}};
+const flip=()=>{sc=!sc;mem('nm1scores',sc?'1':'0');list();stats();const h=location.hash.slice(6).toUpperCase();if(!$('v-clubs').hidden&&C[h]){club(h);$('scores2')?.focus({preventScroll:true})}scl()};
+$('scores').onclick=flip;scl();
+$('addb').onclick=()=>{const o=$('add').hidden;$('add').hidden=!o;$('addb').setAttribute('aria-expanded',o);if(o)$('url').focus()};
+// premier choix du club : l'étoile s'allume un instant, puis retour à l'accueil où le bandeau montre son prochain match
+let choix=false,rt;
+const retour=()=>{choix=false;clearTimeout(rt);rt=setTimeout(()=>{if($('v-clubs').hidden||!fav)return;if(!playing)reset();location.hash='matchs';setTimeout(()=>{if(!$('fav').hidden)$('fav').focus({preventScroll:true})},60)},700)};
+function favbar(){const n=M.find(m=>mf(m)&&st(m)<2),b=$('fav');
+ if(!fav){b.hidden=false;b.className='inv';b.style='';b.innerHTML='<span><b>Quel est ton club ?</b>Choisis-le pour voir son prochain match ici</span><u>Choisir</u>';b.onclick=()=>{choix=true;location.hash='clubs'};return}
+ b.hidden=!n;if(!n)return;const h=n.a==fav;b.className='half';b.style=hue(K[fav].split(' ')[0]);b.innerHTML=`${bd(fav)}<span><b>${C[fav][0]} ${h?'reçoit':'va chez'} ${C[h?n.b:n.a][0]}</b>${st(n)==1?'En cours':n.d==today?'Ce soir à '+n.h.replace(':','h'):'Prochain match : '+fd(n.d,{weekday:'long',day:'numeric',month:'long'})+' à '+n.h.replace(':','h')}</span><u>Voir</u>`;b.onclick=()=>show(n)}
+function show(m){day=m.d;playing=false;cur=m;track('match-'+m.k.toLowerCase(),'Match : '+C[m.a][0]+' - '+C[m.b][0]+', '+m.d);location.hash=='#matchs'?route():location.hash='matchs'}
+// téléphone et tablette : menu de partage de l'appareil ; ordinateur : petit menu maison
+const ferme=()=>{const f=$('part').contains(document.activeElement);$('part').hidden=true;if(f)$('share').focus({preventScroll:true});$('share').setAttribute('aria-expanded',false)};
+$('share').onclick=async()=>{
+ const m=cur,p=$('part');if(!p.hidden)return ferme();
+ const url=location.origin+location.pathname+'#match-'+slug(m),text=C[m.a][0]+' - '+C[m.b][0]+', '+fd(m.d,{weekday:'long',day:'numeric',month:'long'})+' à '+hr(m)+', en vidéo sur Hoop Side',e=encodeURIComponent;
+ track('partage','Match partagé');
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'Hoop Side',text,url});return}catch(x){if(x.name=='AbortError')return}
+ p.innerHTML=[['WhatsApp','https://wa.me/?text='+e(text+' : '+url)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(url)],['X','https://twitter.com/intent/tweet?text='+e(text)+'&url='+e(url)],['E-mail','mailto:?subject='+e(C[m.a][0]+' - '+C[m.b][0]+' sur Hoop Side')+'&body='+e(text+' : '+url)]].map(([n,h])=>`<a ${h.startsWith('https')?'target="_blank" rel="noopener"':''} href="${h}">${n}</a>`).join('')+'<button id="copie">Copier le lien</button>';
+ p.hidden=false;$('share').setAttribute('aria-expanded',true);p.scrollIntoView({block:'nearest'});p.firstChild.focus({preventScroll:true});
+ $('copie').onclick=async v=>{v.stopPropagation();let ok=true;try{await navigator.clipboard.writeText(text+' : '+url)}catch{ok=false}$('copie').textContent=ok?'Lien copié':'Copie impossible ici';setTimeout(ferme,1200)}};
+addEventListener('click',e=>{if(!$('part').hidden&&!e.target.closest('#share')&&(!e.target.closest('#part')||e.target.closest('a')))ferme()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('part').hidden){ferme();$('share').focus()}});
+// logo : retour à l'accueil, sur la soirée du jour ou la prochaine
+$('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();on=false;day=D.find(d=>d>=today)||D.at(-1);reset();location.hash=='#matchs'?route():location.hash='matchs';scrollTo(0,0)};
+$('prev').onclick=()=>zap(-1);$('next').onclick=()=>zap(1);
+$('chain').onclick=()=>{chn=!chn;if(chn){track('enchainer','Enchaîner la soirée');if(!(inapp(cur)&&st(cur)==2)){const n=suite()||vus.find(m=>inapp(m)&&st(m)==2);if(n){pick(n);return}}}dit()};
+addEventListener('keydown',e=>{if(e.target.closest?.('input,.frise')||$('v-matchs').hidden)return;if(e.key=='ArrowRight')zap(1);if(e.key=='ArrowLeft')zap(-1)});
+$('add').onsubmit=e=>{e.preventDefault();const x=$('url').value.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})(?![\w-])/);if(!x){$('msg').textContent='Ce lien ne ressemble pas à une vidéo YouTube.';return}mine[cur.k]=x[1];let ok=true;try{localStorage.lf2liens=JSON.stringify(mine)}catch{ok=false}list();screen();$('add').hidden=false;$('addb').setAttribute('aria-expanded',true);$('msg').textContent=ok?'Lien enregistré.':'Lien pris en compte, mais ce navigateur ne le gardera pas.'};
+standings();// données tenues à jour par le programme (site/data.json) ; sans elles, celles ci-dessus restent
+let tag='';
+async function sync(){
+ try{
+  const q=await fetch('data.json',{cache:'no-cache'});if(!q.ok)return;const j=await q.json();
+  if(j.maj==tag||!(j.matchs?.length>=100)||!j.matchs.every(m=>C[m.a]&&C[m.b]&&/^\d{4}-\d\d-\d\d$/.test(m.d)&&/^\d\d:\d\d$/.test(m.h)))return;
+  const first=!tag;tag=j.maj;
+  M=j.matchs.map(m=>({d:m.d,h:m.h,j:String(+m.j||''),p:/^[A-Z]$/.test(m.p)?m.p:'',a:m.a,b:m.b,s:/^\d+-\d+$/.test(m.s)?m.s:'',v:/^[\w-]{11}$/.test(m.v)?m.v:'',x:/^\d+$/.test(m.x)?m.x:'',l:/^https:\/\/(www\.)?delaunayplus\.com\//.test(m.l)?m.l:'',n:m.n,r:m.r,q:m.q,full:1,k:m.d+m.a+m.b}));M.forEach(m=>m.t=kick(m));
+  D=[...new Set(M.map(m=>m.d))];
+  for(const c in R)delete R[c];
+  for(const p of['A'])T[p]=(j.classement||[]).filter(l=>C[l[0]]).map((l,i)=>{const[c,...n]=l,[pt,mj,v,d,df]=n.map(Number);return R[c]={c,p,i:i+1,pt,mj,v,d,df:df>0?'+'+df:df}});
+  const u=new Date(j.maj),f=o=>u.toLocaleString('fr-FR',{timeZone:'Europe/Paris',...o});maj=f({day:'numeric',month:'long'});$('maj').textContent=f({day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const k=cur?.k,v0=cur&&vid(cur);if(first||!D.includes(day))day=D.find(d=>d>=today)||D.at(-1);
+  if(first){$('mxg').replaceChildren();mxd='';mx=[];days();reset();if(want)aller()}else cur=L().find(m=>m.k==k)||L()[0];
+  if(cur&&vid(cur)!=v0)shownv='';const keep=playing&&shownv==cur?.k&&!first;route(keep);
+ }catch{}
+}
+days();reset();route();if(EMBED){sync();setInterval(sync,3e5)}setInterval(()=>{list();favbar()},60000);
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

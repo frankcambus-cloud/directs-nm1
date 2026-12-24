@@ -1,0 +1,50 @@
+name: LF2 (beta)
+# Robot separe de celui de la NM1. Il n'ecrit que site/lf2/data.json, puis demande la publication.
+on:
+  workflow_dispatch:
+    inputs:
+      tout:
+        description: Rechercher les replays manquants depuis le debut de la saison
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 5-22 * * *'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: lf2
+  cancel-in-progress: false
+jobs:
+  lf2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lire la FFBB, et suivre la soiree les jours de match
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          TOUT: ${{ inputs.tout && '1' || '' }}
+        run: |
+          set +e
+          git config user.name "maj-lf2"
+          git config user.email "maj-lf2@users.noreply.github.com"
+          while :; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node lf2/maj.mjs || echo "::warning::Lecture LF2 ratee, les anciennes donnees sont gardees."
+            TOUT=
+            if ! git diff --quiet -- site/lf2/data.json; then
+              git add site/lf2/data.json
+              git commit -qm "LF2 : mise a jour des matchs"
+              for n in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; ok=; sleep 5; done
+              [ "$ok" = 1 ] && { gh workflow run maj.yml --ref main || echo "::warning::Publication non lancee"; }
+            fi
+            [ "$(node lf2/soir.mjs)" = oui ] && [ $SECONDS -lt 20000 ] || break
+            sleep 300
+          done
