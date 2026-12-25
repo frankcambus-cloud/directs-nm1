@@ -1,6 +1,6 @@
 # Fabrique l'appli LF2 à partir de page.html (la source NM1). Usage : python3 lf2.py
 import json,re,datetime
-SITE='/home/claude/directs-nm1/site/lf2/'; VERSION='lf2-v1'
+SITE='/home/claude/directs-nm1/site/lf2/'; VERSION='lf2-v2'
 s=open('page.html').read(); d=json.load(open(SITE+'data.json'))
 def r(a,b,n=1):
     global s
@@ -40,8 +40,8 @@ r("relevés sur nm1.ffbb.com","relevés sur lf2.ffbb.com"); r(" Les matchs du P�
 for k in('nm1favori','nm1liens'): s=s.replace(k,k.replace('nm1','lf2'))
 r("const o={path,title,event:path!='appli'}","const o={path:'lf2-'+path,title:'LF2, '+title,event:path!='appli'}")
 # en-tête
-r('<b>SIDE</b></span></a></h1>','<b>SIDE</b></span></a><span class="lig">LF2<small>bêta</small></span></h1>'); r('aria-label="Hoop Side, retour','aria-label="Hoop Side LF2, retour')
-r("h1{white-space:nowrap}","h1{white-space:nowrap;display:flex;align-items:center;gap:12px}.lig{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px 6px;border-radius:9px;background:#fff;color:#0b2a55;font:700 19px/1 'Barlow Condensed',Barlow,sans-serif}.lig small{font:600 13px/1 Barlow,sans-serif;color:#50576f}")
+r('<span class="lig">NM1</span>','<span class="lig">LF2<small>bêta</small></span>'); r('aria-label="Hoop Side NM1, retour','aria-label="Hoop Side LF2, retour')
+r("Barlow,sans-serif}.hs{","Barlow,sans-serif}.lig small{font:600 13px/1 Barlow,sans-serif;color:#50576f}.hs{")
 # poule unique
 r("</style>\n<main>","@media(max-width:680px){#scores span span{display:inline}#scores{font-size:15px;padding-inline:15px}}\n</style>\n<main>")
 r('<div class="seg"><button id="fT" aria-pressed="true">Tout</button><button id="fA" aria-pressed="false">Poule A</button><button id="fB" aria-pressed="false">Poule B</button></div><button id="scores">','<button id="scores">')
