@@ -1,0 +1,41 @@
+name: Mesure du live stat
+# Une seule soiree : Toulouse - Angers, le 8 janvier 2027. Ne publie rien et n'ecrit rien dans le depot.
+on:
+  workflow_dispatch:
+    inputs:
+      match:
+        description: Numero du match
+        default: '2875281'
+      essai:
+        description: Une minute seulement
+        type: boolean
+        default: true
+  schedule:
+    # plusieurs reveils, car GitHub est souvent en retard ; un seul tourne a la fois
+    - cron: '35 17 8 1 *'
+    - cron: '5,35 18 8 1 *'
+permissions:
+  contents: read
+concurrency:
+  group: mesure
+  cancel-in-progress: false
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 280
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lire le live stat
+        env:
+          NUM: ${{ inputs.match || '2875281' }}
+          MODE: ${{ inputs.essai && 'essai' || '' }}
+        run: |
+          # hors du jour prevu, ou reveil trop tardif : on ne fait rien
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            [ "$(TZ=Europe/Paris date +%F)" = 2027-01-08 ] || exit 0
+            [ "$(TZ=Europe/Paris date +%H%M)" -lt 2140 ] || exit 0
+          fi
+          node mesure/livestat.mjs "$NUM" $MODE
