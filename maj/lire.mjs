@@ -1,5 +1,8 @@
 // Lit les pages de nm1.ffbb.com. Fonctions pures, sans réseau.
 export const CODES = {33:'ANG',253:'BER',13303:'BES',296:'BOR',1704:'BOU',341:'CHL',361:'CHM',1719:'CHR',345:'FOU',15605:'LAV',14016:'LSV',14914:'LOO',247:'LOR',14469:'LYO',13367:'MUL',1851:'ORC',256:'PFB',1902:'REN',285:'STV',15487:'SAL',1703:'SCA',2937:'TAR',1844:'TOU',13305:'TRS',15486:'VDS',269:'VIT'};
+// Autres numéros vus à la FFBB le 31/12/2026, vérifiés par les bilans des clubs. À défaut, le nom dans l'adresse suffit.
+const AUTRES = { 9092: 'CHL', 8309: 'BOR', 8970: 'LAV' }, NOMS = { challans: 'CHL', bordeaux: 'BOR', laval: 'LAV' };
+const club = (id, nom) => CODES[id] || AUTRES[id] || NOMS[nom];
 export const idVideo = u => (u || '').match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})(?![\w-])/)?.[1] || '';
 // saison : année de septembre
 export function lireMatchs(html, saison) {
@@ -7,7 +10,7 @@ export function lireMatchs(html, saison) {
   for (const [li] of html.matchAll(/<li class="display-games__third-list__entry[\s\S]*?<\/li>/g)) {
     const t = li.match(/(\d\d)\/(\d\d)\s+(\d\d:\d\d)/), eq = [...li.matchAll(/\/media\/team\/(\d+)\./g)].map(x => x[1]);
     if (!t || eq.length < 2) continue;
-    const [a, b] = eq.map(i => CODES[i] || (inconnus.add(i), ''));
+    const [a, b] = eq.map(i => club(i) || (inconnus.add(i), ''));
     if (!a || !b) continue;
     const s = [...li.matchAll(/class="team__score[^"]*">\s*(\d*)\s*</g)].map(x => x[1]);
     const g = li.match(/Journée\s+(\d+)(?:,\s*Group\s+(\w))?/);
@@ -26,7 +29,7 @@ export function lireClassement(html) {
   {
     let trou = false;
     r[p] = [...table.matchAll(/<tr>[\s\S]*?<\/tr>/g)].map(([tr]) => {
-      const c = CODES[tr.match(/\/equipe\/(\d+)-/)?.[1]], n = [...tr.matchAll(/<td class="right[^"]*">\s*(-?[\d.]+|-)\s*<\/td>/g)].map(x => +x[1] || 0);
+      const e = tr.match(/\/equipe\/(\d+)-([\w-]*)/), c = club(e?.[1], e?.[2]), n = [...tr.matchAll(/<td class="right[^"]*">\s*(-?[\d.]+|-)\s*<\/td>/g)].map(x => +x[1] || 0);
       if (!c && n.length >= 5 && n[1] > 0) trou = true;
       return c && n.length >= 5 && n[1] > 0 ? [c, n[0], n[1], n[2], n[3], n.at(-1)] : null;
     }).filter(Boolean);
