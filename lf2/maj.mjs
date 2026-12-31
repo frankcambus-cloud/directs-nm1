@@ -12,7 +12,8 @@ const now = process.env.NOW ? new Date(process.env.NOW) : new Date(), auj = pari
 let vieux = null; try { vieux = JSON.parse(await readFile(F, 'utf8')); } catch {}
 const saison = +auj.slice(5, 7) >= 8 ? +auj.slice(0, 4) : +auj.slice(0, 4) - 1;
 const { matchs, inconnus } = lireMatchs(await (await lire(FFBB + 'calendrier')).text(), saison);
-const classement = lireClassement(await (await lire(FFBB + 'classement')).text());
+let classement = lireClassement(await (await lire(FFBB + 'classement')).text());
+if (!classement) { classement = vieux?.saison == saison && vieux.classement || []; console.log('::warning::Classement illisible à la FFBB, le précédent est gardé.'); }
 const neuf = { saison, matchs, classement };
 if (inconnus.length) console.log('::warning::Club inconnu, identifiant FFBB ' + inconnus.join(', '));
 const pb = verifier(neuf, vieux);

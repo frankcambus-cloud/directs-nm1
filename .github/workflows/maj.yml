@@ -51,7 +51,12 @@ jobs:
           AUDIT: ${{ github.event_name != 'schedule' && '1' || '' }}
       - id: c
         name: Enregistrer si quelque chose a change
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # une panne est encore ouverte : la derniere publication a pu rater, on republie meme sans nouveaute
+          P=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json title -q '[.[]|select(.title=="Hoop Side : la mise à jour est en panne")]|length' 2>/dev/null)
+          [ "${P:-0}" -gt 0 ] && echo "rattrapage=oui" >> "$GITHUB_OUTPUT"
           if [ ! -f site/data.json ]; then echo "neuf=non" >> "$GITHUB_OUTPUT"; exit 0; fi
           git add site/data.json
           if git diff --cached --quiet; then echo "neuf=non" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -63,12 +68,12 @@ jobs:
           echo "neuf=oui" >> "$GITHUB_OUTPUT"
       - name: Pages de partage
         run: node maj/pages.mjs
-      - if: steps.c.outputs.neuf == 'oui' || github.event_name != 'schedule'
+      - if: steps.c.outputs.neuf == 'oui' || steps.c.outputs.rattrapage == 'oui' || github.event_name != 'schedule'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: d
-        if: steps.c.outputs.neuf == 'oui' || github.event_name != 'schedule'
+        if: steps.c.outputs.neuf == 'oui' || steps.c.outputs.rattrapage == 'oui' || github.event_name != 'schedule'
         uses: actions/deploy-pages@v4
       - name: Alerter en cas de panne
         if: always()

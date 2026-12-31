@@ -26,10 +26,13 @@ export function lireMatchs(html, saison) {
 }
 // poule unique
 export function lireClassement(html) {
-  return [...(html.match(/<table[\s\S]*?<\/table>/)?.[0] || '').matchAll(/<tr>[\s\S]*?<\/tr>/g)].map(([tr]) => {
+  let trou = false;
+  const l = [...(html.match(/<table[\s\S]*?<\/table>/)?.[0] || '').matchAll(/<tr>[\s\S]*?<\/tr>/g)].map(([tr]) => {
     const c = CODES[tr.match(/\/equipe\/(\d+)-/)?.[1]], n = [...tr.matchAll(/<td class="right[^"]*">\s*(-?[\d.]+|-)\s*<\/td>/g)].map(x => +x[1] || 0);
+    if (!c && n.length >= 5 && n[1] > 0) trou = true;
     return c && n.length >= 5 && n[1] > 0 ? [c, n[0], n[1], n[2], n[3], n.at(-1)] : null;
   }).filter(Boolean);
+  return trou ? null : l; // un club qui a joué n'est pas reconnu : ce classement aurait un trou
 }
 // Refuse des données manifestement incomplètes : on garde alors les anciennes.
 export function verifier(neuf, vieux) {

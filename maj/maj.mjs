@@ -11,6 +11,7 @@ let vieux = null; try { vieux = JSON.parse(await readFile(F, 'utf8')); } catch {
 const saison = +auj.slice(5, 7) >= 8 ? +auj.slice(0, 4) : +auj.slice(0, 4) - 1;
 const { matchs, inconnus } = lireMatchs(await (await lire(FFBB + 'calendrier')).text(), saison);
 const classement = lireClassement(await (await lire(FFBB + 'classement')).text());
+for (const p in classement) if (!classement[p]) { classement[p] = vieux?.saison == saison && vieux.classement?.[p] || []; console.log(`::warning::Classement ${p} illisible à la FFBB, le précédent est gardé.`); }
 // Horaires confirmés par les clubs. Ne s'applique que si la FFBB affiche encore l'ancien jour et l'ancienne heure.
 const HORAIRES = { '18BTOUANG': ['2027-01-08', '20:00', '20:30'] };
 for (const m of matchs) { const x = HORAIRES[m.j + m.p + m.a + m.b]; if (x && m.d == x[0] && m.h == x[1]) m.h = x[2]; }
