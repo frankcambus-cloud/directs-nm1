@@ -16,7 +16,7 @@ Si la lecture échoue, l'appli garde les dernières données connues et un ticke
 
 ## LF2 (bêta, non reliée au site)
 
-`site/lf2/` : l'appli, `lf2/` : son robot, `.github/workflows/lf2.yml` : sa mise à jour. `lf2/interface.py` fabrique l'interface à partir de celle de la NM1. Les deux championnats ne partagent aucune donnée.
+`site/lf2/` : l'appli, `lf2/` : son robot, `.github/workflows/lf2.yml` : sa mise à jour. `lf2/interface.py` fabrique l'interface à partir de celle de la NM1. Les deux championnats ne partagent aucune donnée. Comme pour la NM1, une panne de lecture ouvre un ticket, et `maj/pages.mjs` fabrique les pages de partage (`site/lf2/m/`).
 
 ## Droits
 

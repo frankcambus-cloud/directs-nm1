@@ -1,6 +1,6 @@
 # Fabrique l'appli LF2 à partir de page.html (la source NM1). Usage : python3 lf2.py
 import json,re,datetime
-SITE='/home/claude/directs-nm1/site/lf2/'; VERSION='lf2-v2'
+SITE='/home/claude/directs-nm1/site/lf2/'; VERSION='lf2-v3'
 s=open('page.html').read(); d=json.load(open(SITE+'data.json'))
 def r(a,b,n=1):
     global s
@@ -40,10 +40,10 @@ r("relevés sur nm1.ffbb.com","relevés sur lf2.ffbb.com"); r(" Les matchs du P�
 for k in('nm1favori','nm1liens'): s=s.replace(k,k.replace('nm1','lf2'))
 r("const o={path,title,event:path!='appli'}","const o={path:'lf2-'+path,title:'LF2, '+title,event:path!='appli'}")
 # en-tête
-r('<span class="lig">NM1</span>','<span class="lig">LF2<small>bêta</small></span>'); r('aria-label="Hoop Side NM1, retour','aria-label="Hoop Side LF2, retour')
+r('<span class="lig">NM1</span>','<span class="lig">LF2<small>bêta</small></span>'); r('aria-label="Hoop Side Live NM1, retour','aria-label="Hoop Side Live LF2, retour')
 r("Barlow,sans-serif}.hs{","Barlow,sans-serif}.lig small{font:600 13px/1 Barlow,sans-serif;color:#50576f}.hs{")
 # poule unique
-r("</style>\n<main>","@media(max-width:680px){#scores span span{display:inline}#scores{font-size:15px;padding-inline:15px}}\n</style>\n<main>")
+r("</style>\n<main>","@media(max-width:339px){h1,h1 a{gap:7px}h1{font-size:27px}}@media(min-width:681px) and (max-width:740px){h1{font-size:21px;gap:6px}h1 a{gap:6px}.lig small{font-size:11px}}@media(max-width:680px){#scores span span{display:inline}#scores{font-size:15px;padding-inline:15px}}\n</style>\n<main>")
 r('<div class="seg"><button id="fT" aria-pressed="true">Tout</button><button id="fA" aria-pressed="false">Poule A</button><button id="fB" aria-pressed="false">Poule B</button></div><button id="scores">','<button id="scores">')
 r("for(const p of 'TAB')$('f'+p).onclick=()=>{pool=p;for(const q of 'TAB')$('f'+q).setAttribute('aria-pressed',q==p);reset()};\n","")
 r("if(pool!='T')$('fT').click();if(!sc","if(!sc"); r("if(pool!='T'&&pool!=m.p)$('fT').click();",""); r("$('fT').click();location","reset();location")
@@ -63,8 +63,7 @@ r("const search=q=>","const AIL={RBH:'Delaunay+'};\nconst search=q=>")
 r("Y+'watch?v='+vid(m):chan(m.a)","Y+'watch?v='+vid(m):m.l||chan(m.a)")
 r(":m.r?'Vidéo retirée'",":AIL[m.a]?'Sur '+AIL[m.a]:m.r?'Vidéo retirée'")
 r("x:/^\\d+$/.test(m.x)?m.x:'',n:m.n","x:/^\\d+$/.test(m.x)?m.x:'',l:/^https:\\/\\/(www\\.)?delaunayplus\\.com\\//.test(m.l)?m.l:'',n:m.n")
-# partage : lien direct vers l'affiche (les pages d'aperçu viendront à l'ouverture)
-r("new URL('m/'+slug(m)+'.html',location.origin+location.pathname).href","location.origin+location.pathname+'#match-'+slug(m)")
+# partage : mêmes pages d'aperçu que la NM1, fabriquées dans site/lf2/m/ par maj/pages.mjs
 r("<title>Hoop Side</title>","<title>Hoop Side LF2</title>")
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s,count=1)
 # contraste : filigrane allégé quand le fond est peu contrasté
@@ -83,7 +82,7 @@ r("/*FILI*/{}",json.dumps(fili)); print('filigranes allégés',fili)
 r("// date heure journée poule reçoit","// date heure journée - reçoit"); r("(m.p?', poule '+m.p:'')","''")
 for x in('nm1.ffbb','Nationale','poule','Poule',"'fT'",'SAL','FOU'): assert x not in s,(x,s[max(0,s.index(x)-60):s.index(x)+60])
 i=s.index('<main>'); h=s.replace('const EMBED=false','const EMBED=location.protocol.startsWith("http")')
-tete='<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../ballon-192.png"><link rel="apple-touch-icon" href="../ballon-192.png"><meta name="theme-color" content="#0b2a55"><meta property="og:type" content="website"><meta property="og:title" content="Hoop Side LF2, version bêta"><meta property="og:description" content="Les matchs de Ligue Féminine 2 en vidéo, au même endroit."><meta property="og:url" content="https://side.hoopdiary.net/lf2/"><meta property="og:image" content="https://side.hoopdiary.net/partage.png"><meta name="twitter:card" content="summary_large_image">'
+tete='<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../ballon-192.png"><link rel="apple-touch-icon" href="../ballon-192.png"><meta name="theme-color" content="#0b2a55"><meta property="og:type" content="website"><meta property="og:title" content="Hoop Side LF2, version bêta"><meta property="og:description" content="Les matchs de Ligue Féminine 2 en vidéo, au même endroit."><meta property="og:url" content="https://side.hoopdiary.net/lf2/"><meta property="og:image" content="https://side.hoopdiary.net/lf2/partage.png"><meta name="twitter:card" content="summary_large_image">'
 open(SITE+'index.html','w').write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+tete+'<style>body{margin:0}[hidden]{display:none!important}</style>'+h[:i]+'</head><body>'+h[i:]+'<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>')
 ic=lambda n,p:{"src":f"../ballon-{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":p}
 json.dump({"name":"Hoop Side LF2","short_name":"Hoop Side LF2","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#0b2a55","theme_color":"#0b2a55","icons":[ic(192,'any'),ic(512,'any'),ic(512,'maskable')]},open(SITE+'manifest.webmanifest','w'),ensure_ascii=False)

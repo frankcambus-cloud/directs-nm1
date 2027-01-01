@@ -7,11 +7,16 @@ on:
         description: Rechercher les replays manquants depuis le debut de la saison
         type: boolean
         default: false
+      essai:
+        description: Simuler une panne de la FFBB pour tester l'alerte
+        type: boolean
+        default: false
   schedule:
     - cron: '23 5-22 * * *'
 permissions:
   contents: write
   actions: write
+  issues: write
 concurrency:
   group: lf2
   cancel-in-progress: false
@@ -31,20 +36,57 @@ jobs:
           YT_KEY: ${{ secrets.YT_KEY }}
           GH_TOKEN: ${{ github.token }}
           TOUT: ${{ inputs.tout && '1' || '' }}
+          ESSAI: ${{ inputs.essai }}
+          FFBB_URL: ${{ inputs.essai && 'https://lf2.ffbb.com/essai-de-panne/' || '' }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set +e
           git config user.name "maj-lf2"
           git config user.email "maj-lf2@users.noreply.github.com"
+          J="$RUNNER_TEMP/journal"; T="Hoop Side LF2 : la mise à jour est en panne"
+          # trois essais avant de parler de panne
+          lecture() {
+            for n in 1 2 3; do
+              [ $n -gt 1 ] && sleep 120
+              node lf2/maj.mjs 2>&1 | tee "$J"
+              r=${PIPESTATUS[0]}
+              [ $r = 0 ] && ! grep -qE 'Club inconnu|contrôle des vidéos' "$J" && return 0
+            done
+            return 1
+          }
+          # un seul ticket ouvert a la fois, ferme tout seul au retour a la normale
+          alerte() {
+            N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json number,title | jq -r --arg t "$T" '[.[]|select(.title==$t)][0].number // empty')
+            if [ "$1" = oui ]; then
+              [ -n "$N" ] && return
+              {
+                [ "$ESSAI" = true ] && printf '**Ceci est un essai, tout va bien.**\n\n'
+                printf "La page LF2 reste en ligne avec les dernières données connues, mais elle ne se met plus à jour correctement.\n\nCe que dit le robot :\n\n"
+                printf '```\n'; tail -n 8 "$J"; printf '```\n\n'
+                printf 'Journal complet : %s\n\nCe message se fermera tout seul quand ça remarchera.\n' "$LIEN"
+              } > "$RUNNER_TEMP/texte"
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$T" --body-file "$RUNNER_TEMP/texte" --assignee "$GITHUB_REPOSITORY_OWNER"
+            elif [ -n "$N" ]; then
+              gh issue close -R "$GITHUB_REPOSITORY" "$N" --comment "C'est reparti : la mise à jour LF2 fonctionne à nouveau."
+            fi
+          }
           while :; do
+            panne=non
             git fetch -q origin main && git reset -q --hard origin/main
-            node lf2/maj.mjs || echo "::warning::Lecture LF2 ratee, les anciennes donnees sont gardees."
+            lecture || { panne=oui; echo "::warning::Lecture LF2 ratee, les anciennes donnees sont gardees."; }
             TOUT=
             if ! git diff --quiet -- site/lf2/data.json; then
               git add site/lf2/data.json
               git commit -qm "LF2 : mise a jour des matchs"
               for n in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; ok=; sleep 5; done
-              [ "$ok" = 1 ] && { gh workflow run maj.yml --ref main || echo "::warning::Publication non lancee"; }
+              if [ "$ok" = 1 ]; then
+                gh workflow run maj.yml --ref main || { panne=oui; echo "::warning::Publication non lancee" | tee -a "$J"; }
+              else
+                panne=oui; echo "::warning::Enregistrement LF2 impossible" | tee -a "$J"
+              fi
             fi
+            alerte $panne
+            [ "$ESSAI" = true ] && break
             [ "$(node lf2/soir.mjs)" = oui ] && [ $SECONDS -lt 20000 ] || break
             sleep 300
           done
